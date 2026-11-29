@@ -7,6 +7,7 @@ import { G, Sound, toast, josa } from './core.js';
 import { WEAPONS, HEARTS, SKILLS, expNeed, rankOf } from './data.js';
 import { DB, ACCS, TREES } from './items.js';
 import { GRADES, ARMORS, weaponGrade, wearOf, accWorn, pairOf, setsOf } from './gear.js';
+import { playerRealm } from './realm.js';
 import * as MER from './meridian.js';
 const KEY = 'gangho_save_v1';
 export const DIFF = { easy: { name: '쉬움', foeAtk: .7, foeHp: .85 }, normal: { name: '보통', foeAtk: 1, foeHp: 1 }, hard: { name: '어려움', foeAtk: 1.3, foeHp: 1.2 } };
@@ -21,7 +22,7 @@ export function canRomance(id, s = G.S) {
 }
 export function newState(name, look, gender, diff) {
   return {
-    study:newStudy(), v: 5, name, look, gender, diff, title: '떠돌이 낭인', titles: ['ronin', 'dog'], sworn: null, side: null, lv: 1, exp: 0, pts: 0, str: 5, con: 5, agi: 5, inn: 5, silver: 0,
+    realmStep:0, study:newStudy(), v: 5, name, look, gender, diff, title: '떠돌이 낭인', titles: ['ronin', 'dog'], sworn: null, side: null, lv: 1, exp: 0, pts: 0, str: 5, con: 5, agi: 5, inn: 5, silver: 0,
     weapon: 'mop', weapons: ['mop'], weaponSlots: {}, refinements: {}, studyFocus: null, skills: [], slots: [null, null, null, null], heart: 'none', hearts: ['none'],
     potion: 3, potionMax: 3, rep: { jeong: 0, sa: 0, ma: 0 }, inv: {}, accs: [], acc2: null, armors: [], wear: {}, tree: {}, tp: 0, ins: 0, mer: {}, bossWon: {}, acc: null, wplus: {}, meal: null, house: { lv: 0, items: [], furn: {} }, daily: {}, taken: {}, fishLog: {}, partner: null, married: null, mastery: {}, flags: {}, love: { yun: 0, so: 0, cheol: 0, clan_dang: 0, clan_moyong: 0, clan_namgung: 0, baekrang: 0, hyeok: 0, igyeom: 0, mugyeong: 0, yeonjae: 0, jaeha: 0 }, pages: [], notes: [], goal: '', map: 'inn', x: 0, y: 0, dir: 0, wanted: {}, time: 0, day: 1, seen: {}, bonds: {},
   };
@@ -71,7 +72,7 @@ export function stats(S = G.S, b = bonus(S)) {
 export const masteryLv = (id,S=G.S) => S.study ? rankOfArt(S,id) : masteryLevel(S.mastery?.[id] || 0);
 export function gainExp(n) {
   const S = G.S; S.exp += n; let up = 0;
-  while (S.exp >= expNeed(S.lv)) { S.exp -= expNeed(S.lv); S.lv++; S.pts += 3; S.tp = (S.tp || 0) + 1; up++; if (S.lv % 3 === 0) S.ins = (S.ins || 0) + 1; }  // 경지 세 번마다 깨달음 1(경맥)
+  while (S.exp >= expNeed(S.lv)) { S.exp -= expNeed(S.lv); S.lv++; S.pts += 3; S.tp = (S.tp || 0) + 1; up++; }
   return up;
 }
 export function learn(id) {
@@ -132,6 +133,8 @@ export async function loadFromFile(file) {
 export function load() { try { const r = localStorage.getItem(KEY); return r ? fill(migrate(JSON.parse(r))) : null; } catch (e) { return null; } }
 // 예전 저장을 새 형식으로 옮긴다
 function migrate(S) {
+  // 자동 승급을 쓰던 저장은 그 레벨에 도달했을 때 이미 경지를 얻었다.
+  S.realmStep=playerRealm(S);
   if ((S.v || 1) < 2) {
     const d = newState(S.name, S.look, S.gender, S.diff);
     for (const k in d) if (k!=='study' && S[k] === undefined) S[k] = d[k];

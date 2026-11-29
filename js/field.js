@@ -1,4 +1,5 @@
 import { drawFerryRain, ferryRain } from './cheongha-scenery.js';
+import { readyForTrial } from './shadow-trial.js';
 import { caseHint } from './ferry-medicine.js';
 import { availableCount } from './meridian.js';
 import { discoverySpots, nearLeap, paintFinds } from './finds.js';
@@ -87,7 +88,7 @@ export class Field {
   flashPlace() { const e = $('#place'); if (!e) return; e.textContent = this.m.name; e.classList.add('on'); clearTimeout(this._pt); this._pt = setTimeout(() => e.classList.remove('on'), 1800); }
   showHud() {
     const h = $('#hud'); h.innerHTML = `<div class="goal" id="goal"></div><div class="place" id="place"></div><div class="mini">${this.m.id === 'myhouse' ? '<button class="btn sm" id="dbtn">꾸미기 (' + Keys.label('decor') + ')</button>' : ''}<button class="btn sm" id="chronb">행록</button><button class="btn sm" id="mapb">지도 (${Keys.label('map')})</button><button class="btn sm" id="mbtn">메뉴 (${Keys.label('opt')})</button></div><canvas id="mm"></canvas><div class="keys" id="keys"><span id="dayl">${G.S.day}일째${G.S.mode === 'free' ? ' ' + G.free.period() : ''}</span>${G.touch ? '' : ` · 대화 ${Keys.label('ok')} · 경공 ${Keys.label('dash')}${[...(Keys.map.dash || []), ...(Keys.map.guard || [])].includes('ShiftLeft') ? '·Shift' : ''} · 메뉴 ${Keys.label('opt')} · 지도 ${Keys.label('map')}`}${G.S.flags.bow && this.m.hunting !== false && (this.animals || []).length ? ' · 활 J' : ''}</div><div class="talkhint" id="thint" style="display:none"></div>`;
-    $('#mbtn').onclick = () => openMenu();
+    $('#mbtn').onclick = () => openMenu(readyForTrial(G.S)?'trial':undefined);
     $('#chronb').onclick = () => { if (!this.busy && !G.decor) openMenu('chronicle'); };
     $('#mapb').onclick = () => { if (!this.busy && !G.decor) openMap(); };
     bindMini(this);
@@ -102,7 +103,7 @@ export class Field {
     }
     if (button) {
       const count=availableCount(s);
-      button.textContent=`메뉴 (${Keys.label('opt')})`+(count?' · 경맥 '+count:s.pts || s.tp?' · 올릴 점수 있음':'');
+      button.textContent=`메뉴 (${Keys.label('opt')})`+(readyForTrial(s)?' · 돌파 가능':count?' · 경맥 '+count:s.pts || s.tp?' · 올릴 점수 있음':'');
     }
   }
   async run(fn) {

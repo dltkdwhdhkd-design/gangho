@@ -1,6 +1,6 @@
 // 경맥 개방, 관문 특전과 환맥. 저장에는 맥마다 열린 혈의 개수를 기록한다.
 import { G, toast, Sound } from './core.js';
-import { RANKS } from './data.js';
+import { playerRealm } from './realm.js';
 const H=(name,fx)=>({name,fx});
 const original = [
   { id: 'lung', name: '수태음폐경', what: '체력', pts: [H('중부', { hp: 3 }), H('척택', { hp: 3 }), H('소상', { hp: 4 })], foundation: { hp: 4, def: 1 } },
@@ -73,7 +73,7 @@ export function fxOf(s) {
   return b;
 }
 export const spent=s=>channels.reduce((sum,m)=>sum+m.pts.slice(0,opened(s,m)).reduce((n,_,i)=>n+cost(m,i),0),0);
-export const resetPrice=s=>100*Math.max(1,RANKS.filter(([level])=>s.lv>=level).length);
+export const resetPrice=s=>100*(playerRealm(s)+1);
 export function reset(s) {
   const refund=spent(s),price=resetPrice(s);
   if(!refund || s.silver<price) return false;
