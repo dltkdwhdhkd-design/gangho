@@ -1,4 +1,5 @@
 import { G, TS } from './core.js';
+import { caseAction } from './ferry-medicine.js';
 import { say } from './dialog.js';
 // Existing residents retain their original story schedules. Entries with a
 // position are residents introduced on this route.
@@ -55,6 +56,7 @@ export function addResidents(m, content) {
     if (!npc && person.spr) {
       const unit=TS*(m.k || 1), [x,y]=m.freeNear(person.x*unit,person.y*unit);
       npc={id:person.id,spr:person.spr,x:x/TS,y:y/TS,dir:0,life:'still',hint:person.name,talk:()=>say(null,person.line)};
+      npc.mark=()=>!!caseAction(G.S,person.id);
       content.npcs.push(npc);
     }
     if (npc) npc.person=person;

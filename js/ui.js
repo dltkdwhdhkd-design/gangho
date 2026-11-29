@@ -12,6 +12,8 @@ import { SKILLS, WEAPONS, HEARTS, ITEMS, rankOf, expNeed } from './data.js';
 import { LEAD_LOOK, canRomance, newState, stats, bonus, save, load, hasSave, saveToFile, loadFromFile, canEquip, DIFF, learn, have, give, take, SLOTS, slotInfo, autoInfo, saveSlot, loadSlot, delSlot, exportSlot, readSaveFile, importToSlot } from './state.js';
 import { DB, ACCS, FURN, TREES, HOUSES } from './items.js';
 import { icon } from './icons.js';
+import { caseTitle, caseHint } from './ferry-medicine.js';
+import { drawChannels } from './meridian-chart.js';
 import * as MER from './meridian.js';
 import { ARMORS, SLOTS as WEAR_SLOTS, gname, fxText, wearOf, wearPut, accWorn, accPut, pairOf, pairsWith, setsOf, SETS } from './gear.js';
 import { Story } from './story.js';
@@ -112,10 +114,10 @@ function tabStat(B) {
     const d=disciplineOf(S,type),active=WEAPONS[S.weapon].type===type;
     return `<div class="disc-row ${active?'active':''}"><b>${d.name} · ${d.stage}</b><span>${fxText(d.fx) || '입문 효과 · '+fxText(disciplines[type].effect)}</span><small>${d.next?'다음 단계 '+d.points+' / '+d.next:'12 / 12'}${active?' · 현재 무기':''}</small></div>`;
   }).join('');
-  B.innerHTML = `<div class="two"><div><h2>${esc(S.name)}</h2><div class="hint" style="margin-bottom:6px">호칭 <b style="color:var(--red);font-weight:400">${esc(S.title)}</b> <button class="btn sm" id="ttl">바꾸기</button></div><div class="hint">경지 <b style="color:var(--red);font-weight:400">${rankOf(S.lv)}</b> · ${S.lv}성 · 다음 깨달음까지 ${need - S.exp}</div>
+  B.innerHTML = `<div class="two"><div><h2>${esc(S.name)}</h2><div class="hint" style="margin-bottom:6px">호칭 <b style="color:var(--red);font-weight:400">${esc(S.title)}</b> <button class="btn sm" id="ttl">바꾸기</button></div><div class="hint">경지 <b style="color:var(--red);font-weight:400">${rankOf(S.lv)}</b> · ${S.lv}성 · 다음 레벨까지 경험 ${need - S.exp}</div>
   <div class="stat"><b>체력</b><span>${st.maxHp}</span></div><div class="stat"><b>내력</b><span>${st.maxMp} (초당 ${st.regen.toFixed(1)} 회복)</span></div><div class="stat"><b>공격력</b><span>${numberText(st.atk)}</span></div><div class="stat"><b>방어</b><span>${numberText(st.def)}</span></div><div class="stat"><b>은자</b><span>${S.silver} 냥</span></div><div class="stat"><b>금창약</b><span>${S.potion} / ${S.potionMax} 개</span></div><div class="stat"><b>내 집</b><span>${S.house.lv ? HOUSES[S.house.lv].name : '없음'}</span></div></div>
   <div><h2>능력치 ${S.pts > 0 ? `<span class="tag ult">남은 점수 ${S.pts}</span>` : ''}</h2>${line('str', '근력', S.str, '공격력')}${line('con', '근골', S.con, '체력과 방어')}${line('agi', '민첩', S.agi, '속도, 치명타, 쿨타임')}${line('inn', '내공', S.inn, '내력과 초식 위력')}
-  <p class="hint" style="margin-top:12px">전투로 깨달음이 쌓이면 점수를 얻습니다. ${S.study?'초식은 사용 횟수가 쌓이면 승급에 드는 무학이 줄어듭니다.':'초식은 많이 쓸수록 성이 오르고 강해집니다.'}</p></div></div><h2>병기 숙련</h2><p class="hint">계열마다 숙련이 높은 전용 초식 세 가지를 셉니다. 각 초식은 2성부터 성이 오를 때마다 1점을 보탭니다.</p><div class="discipline-grid">${schools}</div>`;
+  <p class="hint" style="margin-top:12px">전투 경험으로 레벨을 올리면 능력치 점수를 얻습니다. ${S.study?'초식은 사용 횟수가 쌓이면 승급에 드는 무학이 줄어듭니다.':'초식은 많이 쓸수록 성이 오르고 강해집니다.'}</p></div></div><h2>병기 숙련</h2><p class="hint">계열마다 숙련이 높은 전용 초식 세 가지를 셉니다. 각 초식은 2성부터 성이 오를 때마다 1점을 보탭니다.</p><div class="discipline-grid">${schools}</div>`;
   $$('[data-up]', B).forEach(b => b.onclick = () => { S[b.dataset.up]++; S.pts--; Sound.sfx('tick'); drawMenu(); });
   $('#ttl', B).onclick = () => { tab = 'title'; Sound.sfx('tick'); drawMenu(); };
 }
@@ -259,19 +261,45 @@ let treeTab = 'sword';
 export const nodeOpen = (n, tr) => !n.req.length || n.req.some(r => (G.S.tree[r] || 0) > 0);
 export function learnNode(n) { const S = G.S, r = S.tree[n.id] || 0; if (r >= n.max || (S.tp || 0) < 1 || !nodeOpen(n)) return false; S.tree[n.id] = r + 1; S.tp--; return true; }
 // 경맥 판(js/meridian.js): 맥마다 혈 셋(임·독맥은 넷). 뚫린 혈은 붉게, 뚫을 수 있는 혈은 금빛 테
+let selectedChannel='lung';
 function tabMeridian(B) {
-  const S = G.S, fx = q => fxText(q), vo = MER.vesselsOpen(S), done = MER.VESSELS.every(v => MER.full(S, v));
-  const base=gearRatings(S);
-  const row = m => { const n = MER.opened(S, m), lock = MER.VESSELS.includes(m) && !vo;
-    const projected=!lock && n<m.pts.length ? {...S,mer:{...S.mer,[m.id]:n+1}} : null;
-    const preview=projected?compareGear(S,projected,base):'';
-    return `<div class="note"  style="margin-bottom:6px;padding:6px 10px;${lock ? 'opacity:.5' : ''}"><b style="font-weight:400;font-size:17px">${m.name}</b> <small class="hint">${m.what}${lock ? ' · 여덟 맥 가운데 넷을 다 뚫으면 열린다' : ''}</small>${MER.full(S, m) ? `<span class="tag ult">다 열림 · ${fx(m.done)}</span>` : ''}
-      <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">${m.pts.map((p, i) => { const got = i < n, nx = i === n && !lock, ok = nx && MER.canOpen(S, m);
-        return `<button class="btn sm${got ? ' pri' : ''}" ${nx ? `data-mer="${m.id}"` : 'disabled'} style="${got ? 'background:#a8301f;color:#fff3dc;opacity:1' : ok ? 'outline:2px solid #d8a83a' : 'opacity:.75'}" title="${fx(p.fx)}">${got ? '●' : '○'} ${p.name}<small style="display:block;font-size:11px">${fx(p.fx)}${got ? '' : ` · 깨달음 ${MER.cost(m, i)}`}</small></button>`; }).join('')}</div>${preview}</div>`; };
-  B.innerHTML = `<p class="hint">깨달음 <b style="color:var(--red);font-weight:400">${S.ins || 0}</b> · 경지가 세 번 오를 때마다, 처음 꺾은 강적마다, 고수를 비무로 처음 이길 때마다 얻는다. 혈을 뚫으면 되돌릴 수 없다.${done ? ` · <b style="font-weight:400;color:#b8741c">${MER.TATONG.name}: ${fx(MER.TATONG.fx)}</b>` : ''}</p>
-    <div class="two"><div><h2>십이경 가운데 여덟 맥</h2>${MER.MERIDIANS.slice(0, 4).map(row).join('')}</div><div><h2>&nbsp;</h2>${MER.MERIDIANS.slice(4).map(row).join('')}</div></div>
-    <h2 style="margin-top:6px">기경팔맥 · 임독양맥</h2><div class="two"><div>${row(MER.VESSELS[0])}</div><div>${row(MER.VESSELS[1])}</div></div>`;
-  $$('[data-mer]', B).forEach(b => b.onclick = () => { const m = [...MER.MERIDIANS, ...MER.VESSELS].find(q => q.id === b.dataset.mer); if (MER.open(S, m)) drawMenu(); else Sound.sfx('cancel'); });
+  const s=G.S, m=MER.channels.find(ch=>ch.id===selectedChannel);
+  const n=MER.opened(s,m), next=m.pts[n], refund=MER.spent(s), price=MER.resetPrice(s);
+  const gate=MER.MERIDIANS.filter(ch=>MER.rooted(s,ch)).length;
+  const locked=MER.VESSELS.includes(m) && gate<4;
+  const preview=next?compareGear(s,{...s,mer:{...s.mer,[m.id]:n+1}}):'';
+  const buttons=group=>group.map(ch=>{
+    const count=MER.opened(s,ch);
+    return `<button class="btn sm" data-channel="${ch.id}" aria-pressed="${ch===m}">${ch.name} <small>${count}/${ch.pts.length}</small></button>`;
+  }).join('');
+  const points=m.pts.map((p,i)=>`<li class="${i<n?'opened':i===n?'next':''}"><span aria-hidden="true">${i<n?'●':'○'}</span><b>${p.name}</b><span>${fxText(p.fx)}</span><small>${i<n?'개방':MER.cost(m,i)+'점'}</small></li>`).join('');
+  B.innerHTML=`<div class="mer-top"><h2>경맥도</h2><span>깨달음 <b>${s.ins || 0}</b> · 지금 열 수 있는 혈 ${MER.availableCount(s)}개</span></div>
+    <div class="mer-layout"><div><figure class="mer-atlas"><canvas width="432" height="308" role="img" aria-label="몸 앞면과 뒷면의 경맥도 · 선택한 맥 ${m.name}"></canvas><figcaption><span>앞</span><span>뒤</span></figcaption></figure>
+    <h3>십이정경</h3><div class="mer-picks">${buttons(MER.MERIDIANS)}</div><h3>기경팔맥</h3><div class="mer-picks">${buttons(MER.VESSELS)}</div></div>
+    <section class="note mer-detail"><h2>${m.name} <small>${m.what} · ${n}/${m.pts.length}혈</small></h2>
+    <ol>${points}</ol>
+    ${m.foundation?'<p>셋째 혈 보너스 · '+fxText(m.foundation)+'</p>':''}
+    ${m.perk?'<p>완성 특전 · '+m.perk+(m.done?' · '+fxText(m.done):'')+'</p>':''}
+    ${next?`<h3>다음 혈 · ${next.name}</h3>${preview}<button class="btn pri" data-mer="${m.id}" ${MER.canOpen(s,m)?'':'disabled'}>${next.name} 열기 · 깨달음 ${MER.cost(m,n)}</button>${locked?'<p class="hint">정경 네 줄의 관문을 열면 시작할 수 있다.</p>':!MER.canOpen(s,m)?'<p class="hint">깨달음이 더 필요하다.</p>':''}`:'<p>모든 혈이 열렸다.</p>'}
+    <hr><p class="hint">정경 관문 ${gate}/12 · 기존 여덟 맥은 셋째 혈, 나머지 네 맥은 마지막 혈에서 관문이 열린다.</p>
+    ${MER.joined(s)?'<p>'+MER.TATONG.name+' · '+fxText(MER.TATONG.fx)+'</p>':''}
+    <p class="hint">심법 수련과 강적 첫 승리, 마을 사건으로 깨달음을 얻는다.</p>
+    <button class="btn sm" data-refund ${!refund || s.silver<price?'disabled':''}>환맥 · 은자 ${price}냥</button>
+    <button class="btn sm" data-cancel-refund hidden>취소</button>
+    <small>보유 ${s.silver}냥 · 되받을 깨달음 ${refund}</small></section></div>`;
+  const select=id=>{selectedChannel=id;drawMenu();};
+  drawChannels(B.querySelector('canvas'),s,m,select);
+  for(const b of B.querySelectorAll('[data-channel]')) b.onclick=()=>select(b.dataset.channel);
+  const invest=B.querySelector('[data-mer]');
+  if(invest) invest.onclick=()=>{if(MER.open(s,m)){save();drawMenu();}};
+  const reset=B.querySelector('[data-refund]'),cancel=B.querySelector('[data-cancel-refund]');
+  cancel.onclick=drawMenu;
+  reset.onclick=()=>{
+    if (cancel.hidden) {
+      cancel.hidden=false;reset.textContent='전체 환맥 확정 · '+price+'냥';return;
+    }
+    if (MER.reset(s)) {save();drawMenu();}
+  };
 }
 function tabTree(B) {
   const S = G.S, t = TREES.find(x => x.id === treeTab), X = c => 40 + c * 240, Y = r => 8 + r * 88;
@@ -291,6 +319,8 @@ function tabClan(B) {
 function tabNote(B) {
   const S = G.S, moon = ['moon1', 'moon2', 'moon3', 'moon4', 'moon5', 'moon6', 'moon7'];
   B.innerHTML = `<div class="two"><div><h2>월하칠식 낱장 ${S.pages.length} / 7</h2>${moon.map((id, i) => S.pages.includes(id) ? `<div class="note">${SKILLS[id].name} <small class="hint">${SKILLS[id].han}</small></div>` : `<div class="note" style="opacity:.5">제${i + 1}식 ……</div>`).join('')}</div><div><h2>적어 둔 것</h2>${S.notes.length ? S.notes.map(n => `<div class="note">${n}</div>`).join('') : '<p class="hint">아직 적어 둔 것이 없습니다.</p>'}</div></div>`;
+  const task=caseHint(S);
+  if (task) {const row=el('div','note',caseTitle+' · '+task);B.prepend(row);}
   if (!G.battle) { const button=el('button','btn','달맞이 행록 열기'); button.onclick=()=>{tab='chronicle';drawMenu();}; B.prepend(button); }
 }
 function tabLove(B) {
@@ -443,7 +473,7 @@ export function showResult(r) {
   return new Promise(res => {
     if (G.auto) return res();
     const h = $('#hud'), e = el('div', 'result');
-    e.innerHTML = `<h2>승리</h2><p>깨달음 +${r.exp}${G.S.study && r.exp?' · 무학 +'+Math.floor(r.exp/2):''}${r.silver ? ` · 은자 +${r.silver}냥` : ''}</p>${r.drops && r.drops.length ? `<p>${r.drops.join(', ')}</p>` : ''}${r.study?`<p>집중 수련 · ${SKILLS[r.study.id].name} 숙련 +${r.study.gain}회 · ${r.study.rank}성${r.study.before<r.study.rank?' 달성':''}</p>`:''}${r.levelUp ? `<p style="color:var(--red)">경지가 깊어졌다! ${G.S.lv}성 (${rankOf(G.S.lv)})<br>메뉴에서 능력치와 무공 트리를 올리세요.</p>` : ''}<p class="hint">E 또는 누르기</p>`;
+    e.innerHTML = `<h2>승리</h2><p>전투 경험 +${r.exp}${G.S.study && r.exp?' · 무학 +'+Math.floor(r.exp/2):''}${r.silver ? ` · 은자 +${r.silver}냥` : ''}</p>${r.drops && r.drops.length ? `<p>${r.drops.join(', ')}</p>` : ''}${r.study?`<p>집중 수련 · ${SKILLS[r.study.id].name} 숙련 +${r.study.gain}회 · ${r.study.rank}성${r.study.before<r.study.rank?' 달성':''}</p>`:''}${r.levelUp ? `<p style="color:var(--red)">경지가 깊어졌다! ${G.S.lv}성 (${rankOf(G.S.lv)})<br>메뉴에서 능력치와 무공 트리를 올리세요.</p>` : ''}<p class="hint">E 또는 누르기</p>`;
     h.appendChild(e); if (r.levelUp) Sound.sfx('ok3');
     let done = false; const go = () => { if (done) return; done = true; e.remove(); document.removeEventListener('keydown', kd); res(); };
     const kd = ev => { if (Keys.is('ok', ev.code) || Keys.is('atk', ev.code)) go(); }; document.addEventListener('keydown', kd); e.onclick = go; e.style.pointerEvents = 'auto';

@@ -5,6 +5,7 @@ import { FOES } from './foes.js';
 import { DB } from './items.js';
 import { take, learn } from './state.js';
 import { panel } from './life.js';
+import { caseAction, playCase } from './ferry-medicine.js';
 import { meetingActions } from './people.js';
 import { faceCanvas } from './dialog.js';
 import { awardStudy, studyPrice } from './martial-study.js';
@@ -70,13 +71,19 @@ export async function meet(npc) {
     ['가르침 청하기',!arts.length?'배울 무공 없음':!s.study?'기존 수련 방식':!learnable?'호감 '+(arts.some(k=>SKILLS[k])?40:60)+'부터':'',()=>lessons(s,p)],
     ['동행 청하기',!p.companion?'동행 후보 아님':love<60?'호감 60부터':G.party.members().includes(id)?'이미 동행 중':G.party.members().length>=2?'동행 두 명까지':'',()=>G.party.join(id)],
   ];
+  const task=caseAction(s,id);
+  if (task) opts.push([task,'',()=>playCase(s,id,ctx.duel)]);
   const i=await panel(p.name+' · '+p.role+' · 호감 '+love,(body,redraw,close)=>{
     const portrait=faceCanvas(npc.spr.replace('chars/',''),64), status=document.createElement('div');
     status.className='meet-status';status.append(portrait, '호감 '+love+' / 100');
     const meter=document.createElement('progress');meter.max=100;meter.value=love;meter.ariaLabel='호감';
     status.append(meter);body.append(status);
-    for (const [index,[label,reason]] of opts.entries()) {
+    const order=Array.from(opts.keys());
+    if (task) order.unshift(order.pop());
+    for (const index of order) {
+      const [label,reason]=opts[index];
       const b=document.createElement('button'); b.className='item'; b.dataset.meet=String(index);
+      if (task && label===task) {b.dataset.ferryCase='';b.classList.add('case-offer');}
       b.disabled=!!reason; b.textContent=label+(reason?' · '+reason:''); b.onclick=()=>close(index); body.appendChild(b);
     }
   },460);
