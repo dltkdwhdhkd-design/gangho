@@ -53,7 +53,10 @@ export function realmOf(id, f) {
   const r = realmOfLv(lvOfAtk(f.atk || 0));
   return f.mon ? Math.min(r, 3) : r;
 }
-export const playerRealm = () => realmOfLv(G.S?.lv || 1);
+export const playerRealm = (s=G.S) => {
+  const byLevel=realmOfLv(s?.lv || 1);
+  return Number.isInteger(s?.realmStep)?Math.max(0,Math.min(s.realmStep,byLevel)):byLevel;
+};
 
 // 싸움에 나설 때 한 번: 능력치와 버릇을 붙인다
 export function apply(a, id, f, cfg, enemy) {
@@ -63,7 +66,7 @@ export function apply(a, id, f, cfg, enemy) {
   const guardFactor = senior ? (enemy ? .78 : .64) : enemy && r >= 3 ? .48 : .4;
   a.guardChance = Math.min(enemy ? .78 : .76, a.rGuard * guardFactor);
   if (!f.dummy) a.pause = (a.pause || 1) * at(r, PAUSE);
-  if (!enemy || f.dummy) return;
+  if (!enemy || f.dummy || cfg.shadow) return;
   const free = cfg.optional || G.S?.mode === 'free', named = f.realm != null || BYID[id] != null || /^clan_|^fan_/.test(id);
   // 보스: 시험해 보니 사람에 가까운 실력으로도 거의 다 체력 절반 넘게 남기고 이겨서, 경지만큼 더 세게 한다(처음 몇 판은 배우는 판이라 그대로)
   // 짐승 보스(물길의 괴물 등)는 막기·연계가 없어 능력치만 올리면 너무 오래 맞으므로 덜 올린다

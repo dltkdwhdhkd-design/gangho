@@ -47,7 +47,9 @@ export class Battle {
     this.cfg = cfg; this.t = 0; this.actors = []; this.fx = []; this.proj = []; this.zones = []; this.nums = []; this.teles = []; this.parts = [];
     this.stop = 0; this.shakeT = 0; this.shakeA = 0; this.ended = false; this.endT = 0; this.outcome = null; this.cam = { x: 0, y: 0 }; this.pending = []; this.cut = null; this.introT = cfg.noIntro ? 0 : 1.05; this.spawnQ = [];
     const native=!!G.hd?.battleOk?.();
-    this.venue=encounterStage(G.field,cfg.arena,cfg.spar||cfg.arena==='ring',native);
+    this.trialLog=cfg.shadow?{blocks:0,parries:0,hits:0,hitBy:{}}:null;
+    this.trialPotions=cfg.shadow?1:null;
+    this.venue=encounterStage(cfg.shadow?null:G.field,cfg.arena,cfg.spar||cfg.arena==='ring',native);
     const terrain = this.venue.encounter;
     this.travelScale = terrain.source ? terrain.scale : 1;
     this.W=this.venue.w*TS;this.H=this.venue.h*TS;this.nav=terrain.nav;
@@ -74,7 +76,7 @@ export class Battle {
       [x,y]=choices.reduce((best,q)=>hyp(q[0]-this.p.x,q[1]-this.p.y)>hyp(best[0]-this.p.x,best[1]-this.p.y)?q:best,[x,y]);
     }
     const enemy = team === 1;
-    const base = rankedStats(FOES[id],enemy), equipment = fighterEquipment(id,base);
+    const base = this.cfg.shadow || rankedStats(FOES[id],enemy), equipment = this.cfg.shadow?null:fighterEquipment(id,base);
     const f = armedStats(base,equipment), d = DIFF[G.S.diff] || DIFF.normal;
     const ez = enemy ? 1 - (this.cfg.ease || 0) : 1;  // 세 번 진 뒤 '숨을 고르고 도전'을 고르면 적이 그만큼 약해진다(js/ctx.js duel)
     const hp = Math.round(f.hp * (enemy ? d.foeHp * (this.cfg.foeHpMul || 1) * ez : 1)), atk = f.atk * (enemy ? d.foeAtk * ez : 1);
@@ -162,7 +164,7 @@ export class Battle {
     const skill = G.bot.skill ?? .5;
     if (danger && a.dashCd <= 0 && !a.busy && Math.random() < skill) { const s = Math.random() < .5 ? 1 : -1; this.dash(a, { x: -a.ay * s - a.ax * .5, y: a.ax * s - a.ay * .5 }); return; }
     if (a.busy) return;
-    if (a.hp / a.maxHp < .4 && G.S.potion > 0) this.usePotion(a);
+    if (a.hp / a.maxHp < .4 && (this.trialPotions ?? G.S.potion) > 0) this.usePotion(a);
     for (let i = 0; i < 4; i++) { const id = G.S.slots[i]; if (id && (a.cd[id] || 0) <= 0 && a.mp >= skillCost(SKILLS[id],masteryLv(id),this.b) && !SKILLS[id].self && d < 62 && Math.random() < (G.bot.skillUse ?? .08)) { this.trySkill(a, id); return; } }
     a.botWait = (a.botWait || 0) - dt; if (a.botWait > 0) { a.st = 'idle'; a.vx = a.vy = 0; return; } // 사람처럼 쉬어 가며 때리는 시험용 지연
     if (d < 24) { this.basic(a, { x: dx / d, y: dy / d }); if (G.bot.rest && a.combo === 0) a.botWait = G.bot.rest; return; }
@@ -202,7 +204,7 @@ export class Battle {
     a.cd[id]=skillCooldown(k,rank,this.st);
     (a.cooldownSpan ??= {})[id]=a.cd[id];
     this.aim(a, Input.dir()); a.vx = a.vy = 0;
-    if (a.isPlayer) {
+    if (a.isPlayer && !this.trialLog) {
       this.usedTypes.add(this.st.wtype);
       const practice=recordPractice(G.S,id,1);
       if (practice && practice.before!==practice.rank) this.refreshStats();
@@ -210,8 +212,9 @@ export class Battle {
     this.start(a, k, id);
   }
   usePotion(a) {
-    if (G.S.potion <= 0) return this.say(a, '금창약 없음', '#ccc');
-    G.S.potion--; const h = Math.round(a.maxHp * .35 * (1 + (this.b.potion || 0) / 100)); a.hp = Math.min(a.maxHp, a.hp + h); this.num(a.x, a.y - 16, '+' + h, '#7fe08a', 1); Sound.sfx('power1');
+    if ((this.trialPotions ?? G.S.potion) <= 0) return this.say(a, '금창약 없음', '#ccc');
+    if (this.trialLog) this.trialPotions--; else G.S.potion--;
+    const h = Math.round(a.maxHp * .35 * (1 + (this.b.potion || 0) / 100)); a.hp = Math.min(a.maxHp, a.hp + h); this.num(a.x, a.y - 16, '+' + h, '#7fe08a', 1); Sound.sfx('power1');
   }
   dash(a, d) {
     const l = hyp(d.x, d.y) || 1; const b = a.isPlayer ? this.b : {}; a.st = 'dash'; a.sk = null; a.stT = .17; a.iframe = Math.max(a.iframe, .2 + (b.dashInv || 0)); a.dashCd = .6 + (b.dashCd || 0);
@@ -311,11 +314,17 @@ export class Battle {
       const moon = o.buffs.moonlight > 0;
       if (o.guardT < parryWindow(isP ? this.b : {}) || moon) return this.parry(o, src, proj);
       if (!isP && o.realm >= 3) { o.guardAI = Math.min(o.guardAI, .15); o.counterNext = 1; }  // 막고 곧바로 되받아친다
+      if (isP && this.trialLog) this.trialLog.blocks++;
       const bd = this.calc(src, o, h, sk) * .22; o.hp -= bd; o.mp = Math.max(0, o.mp - bd * .4); this.num(o.x, o.y - 16, Math.round(bd), '#bbb', .8); Sound.sfx('mini', .8); this.addFx('spark', o.x + nx * -6, o.y - 6, .5);
       o.kx = nx * 40; o.ky = ny * 40; o.kT = .1;
       if (isP && this.b.guardMp) o.mp=Math.min(o.maxMp,o.mp+this.b.guardMp);
       if (isP && o.mp <= 0) { o.st = 'stun'; o.stT = .7; this.say(o, '자세 무너짐', '#ff8f7a'); }
       return;
+    }
+    if (isP && this.trialLog) {
+      this.trialLog.hits++;
+      const id=sk?.id || src.skKey;
+      if (id) this.trialLog.hitBy[id]=(this.trialLog.hitBy[id] || 0)+1;
     }
     let dmg = this.calc(src, o, h, sk), crit = Math.random() < src.crit;
     if (crit) dmg *= 1.6 + (inv ? (this.b.critDmg || 0) / 100 : 0);
@@ -382,7 +391,8 @@ export class Battle {
     this.say(o, '튕겨내기!', '#ffe9a8'); o.iframe = .25;
     if (!o.isPlayer && o.realm >= 3) { o.guardAI = Math.min(o.guardAI || 0, .08); o.counterNext = 1; }
     if (o.isPlayer) {
-      if (G.arts && src?.skKey && src.st === 'skill') G.arts.parried(src.skKey);
+      if (this.trialLog) this.trialLog.parries++;
+      else if (G.arts && src?.skKey && src.st === 'skill') G.arts.parried(src.skKey);
       o.mp = Math.min(o.maxMp, o.mp + 8 + (this.b.guardMp || 0));
       o.hp = Math.min(o.maxHp, o.hp + o.maxHp*.05*heartStrength(G.S,'mercy'));
       const reduction=2*heartStrength(G.S,'moon_heart');
@@ -518,10 +528,13 @@ export class Battle {
     }
     const attackers = this.actors.filter(o => o.team === 1 && !o.dead && o.st === 'skill').length;
     if (a.atkCd <= 0 && (a.boss || attackers < 2 || a.team === 0)) {
-      const opts = a.moves.map(m => MOVES[m]).filter(m => m && (!m.healing || a.hp<a.maxHp*.60) && d <= m.range + 8 && (a.cd[m.id] || 0) <= 0);
+      const pattern=this.cfg.shadow?a.moves[(a.patternIndex || 0)%a.moves.length]:null;
+      const options=pattern?[(a.cd[pattern] || 0)>0?a.moves[0]:pattern]:a.moves;
+      const opts = options.map(m => MOVES[m]).filter(m => m && (!m.healing || a.hp<a.maxHp*.60) && d <= m.range + 8 && (a.cd[m.id] || 0) <= 0);
       if (opts.length) {
         // 되받아칠 때는 실제 타격이 먼저 나오는 수를 택한다.
         const m = a.counterNext ? opts.reduce((best,move)=>firstStrike(move)<firstStrike(best)?move:best) : pick(opts); a.ax = nx; a.ay = ny; a.face = faceOf(nx, ny);
+        if (pattern===m.id) a.patternIndex=((a.patternIndex || 0)+1)%a.moves.length;
         this.start(a, m, m.id); a.cd[m.id] = m.once || (m.healing ? Math.max(18,m.cd || 0) : m.ult ? Math.max(16,m.cd || 0) : m.fromSkill ? (m.cd || 4) : m.range>90 ? 3 : .5);
         if (a.equipment) {
           const fx=a.equipment.fx;
@@ -545,7 +558,15 @@ export class Battle {
   phaseCheck(a) {
     const ph = a.def_.phases; if (!ph || a.phase >= ph.length) return;
     const p = ph[a.phase]; if (a.hp / a.maxHp > p.hp) return;
-    a.phase++; if (p.add) a.moves.push(...p.add); if (p.pause) a.pause = p.pause;
+    a.phase++;
+    if (this.cfg.shadow) {
+      a.patternIndex=a.moves.length;
+      a.poise=a.maxPoise;
+      if (a.st==='stun') {a.st='idle';a.stT=0;a.stagger=0;}
+      a.armor=Math.max(a.armor,1.1);a.atkCd=0;
+    }
+    if (p.add) a.moves.push(...p.add);
+    if (p.pause) a.pause=p.pause;
     if (p.say) this.say(a, p.say, '#ffb36a');
     if (p.say) { this.nums[this.nums.length - 1].s = 1; this.nums[this.nums.length - 1].y -= 6; this.nums[this.nums.length - 1].long = 1; }
     this.shake(4); this.addFx('aurap', a.x, a.y - 7, 2); Sound.sfx('strange');
@@ -634,7 +655,8 @@ export class Battle {
     const hd = this.hdOf(a), gc = a.fxSt && BF.PAL[a.fxSt] ? BF.PAL[a.fxSt][0] : null;
     for (const g of a.ghosts) { c.globalAlpha = g.t * 2.2; this.sprite(c, a, g.x, g.y, 0, g.face); if (gc && a.st === 'skill') { c.globalAlpha = g.t * 1.4; c.globalCompositeOperation = 'lighter'; this.sprite(c, a, g.x, g.y, 0, g.face); c.globalCompositeOperation = 'source-over'; } c.globalAlpha = 1; }  // 초식 잔상은 빛나게
     c.globalAlpha = alpha;
-    c.save(); this.pose(c, a, a.x, y);  // 몸놀림: 기 모으기(웅크림), 내지르기, 돌진(늘어남), 휘청임, 쓰러짐
+    c.save(); if (a.def_?.mirrorWeapon) c.filter='grayscale(1) sepia(.65) hue-rotate(190deg) brightness(.70)';
+    this.pose(c, a, a.x, y);  // 몸놀림: 기 모으기(웅크림), 내지르기, 돌진(늘어남), 휘청임, 쓰러짐
     this.sprite(c, a, a.x, y - (a.z || 0), 0, a.face);
     if (a.flash > 0 && !a.big) { const w = hd ? 1 : whiteOf(a.spr); if (w) { c.globalAlpha = .85; this.sprite(c, a, a.x, y - (a.z || 0), 0, a.face, w); } }
     c.restore();
@@ -663,7 +685,7 @@ export class Battle {
       }
       const k = G.hd.sheetKey(o); a.hdKey = k; a.hdAct = G.hd.act(k); return k ? G.hd.sheet(o) : null;
     };
-    if (a.isPlayer) return (a.hdIm = key({ me: 1 }));
+    if (a.isPlayer || a.def_?.mirrorWeapon) return (a.hdIm = key({ me: 1 }));
     const id = a.id || '', b = id.replace(/^(pty_|spar_|fan_|gr_)/, '').replace(/_(ally|foe|spar|rival|final|elite)$/, ''), fm = /^(?:fd|sga|sgn)_([a-z]+)/.exec(id), al = fm && G.free?.fac?.(fm[1])?.align;
     return (a.hdIm = key({ id, uniform:a.def_?.uniform, keys: [a.def_?.artId, a.def_?.pk, b, b === 'baek' && 'baekrang', MOB[b] || MOB[a.spr], al && MOB[al]], spr: a.spr }));
   }
@@ -671,7 +693,7 @@ export class Battle {
   // 큰 칼(me_blade: 박도·귀면도·환두대도·청룡언월도), 창(me_spear), 봉(me_staff: 목검·걸레 자루). 그 무기의 칸이 아직 안 읽혔으면 전처럼 서 있는 그림을 기울이고 무기를 휘두른다.
   // 전에는 검이 아니면 다 맨손 칸이어서 창이나 큰 칼을 든 채 주먹을 내지르고, 그 위에 무기를 또 그렸다(주인이 보고 알려 주심)
   actionSheet(a) {
-    if (!a.isPlayer) return a.hdAct;
+    if (!a.isPlayer && !a.def_?.mirrorWeapon) return a.hdAct;
     const k = PCLASS[a.wpn]; return k === 'sword' ? a.hdAct : k === 'fist' ? G.hd?.act?.('me_unarmed') : k ? G.hd?.act?.('me_' + k) || null : null;  // 큰 칼·창·봉 칸(me_blade_act, me_spear_act, me_staff_act. docs/chatgpt-weapons.md)은 들어오면 바로 쓴다
   }
   actionFrame(a) {
@@ -796,7 +818,7 @@ export class Battle {
     const set = (e, v) => { if (e && e._v !== v) { e._v = v; e.style.width = v; } };
     const txt = (e, v) => { if (e && e._t !== v) { e._t = v; e.textContent = v; } };
     set(E.hVal, clamp(p.hp / p.maxHp, 0, 1) * 100 + '%'); set(E.hLag, clamp(p.hpLag, 0, 1) * 100 + '%'); set(E.mVal, clamp(p.mp / p.maxMp, 0, 1) * 100 + '%');
-    txt(E.hTxt, `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`); txt(E.mTxt, `${Math.floor(p.mp)} / ${p.maxMp}`); txt(E.potN, String(G.S.potion));
+    txt(E.hTxt, `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`); txt(E.mTxt, `${Math.floor(p.mp)} / ${p.maxMp}`); txt(E.potN, String(this.trialPotions ?? G.S.potion));
     if (this.bossA) { const b = this.bossA; set(E.bVal, clamp(b.hp / b.maxHp, 0, 1) * 100 + '%'); set(E.bLag, clamp(b.hpLag, 0, 1) * 100 + '%'); set(E.bPos, (b.maxPoise ? clamp(b.poise / b.maxPoise, 0, 1) : 0) * 100 + '%'); }
     const S = G.S;
     S.slots.forEach((id, i) => {
@@ -822,13 +844,13 @@ export function fight(cfg) {
     const B = new Battle(cfg), resumeScene=suspendBondScene();
     Input.clear();
     G.battle = B; G.scene = 'battle'; $('#stage').classList.add('inbattle');
-    Sound.bgm(cfg.bgm || (cfg.foes.some(f => FOES[f].boss) ? 'boss' : 'fight'));
+    Sound.bgm(cfg.bgm || (B.actors.some(a=>a.team===1 && a.boss) ? 'boss' : 'fight'));
     B.onDone = async (o) => {
       if (B.rewarded) return;
       B.rewarded=true;
       G.lastOutcome = o;
       let up = 0, ex = 0, si = 0, study=null; const drops = [];
-      if (o === 'win') {
+      if (o === 'win' && !cfg.shadow) {
         for (const a of B.actors) if (a.team === 1) { const f = a.def_; if (a.dead || a.yielded) { ex += f.exp; si += f.silver; } }
         ex = Math.round(ex * (cfg.expMul ?? 1)); si = Math.round(si * (cfg.expMul ?? 1));
         si = Math.round(si * (1 + (G.party?.fx().silver || 0) / 100)); up = gainExp(ex); awardStudy(G.S,ex/2); G.S.silver += si;
@@ -840,11 +862,11 @@ export function fight(cfg) {
         for (const a of B.actors) if (a.team === 1 && a.boss && a.dead && !a.def_.dummy && !String(a.id).startsWith('fan_')) bossDown(a.id);  // 처음 꺾은 보스마다 깨달음 1(경맥)
         { const boss = B.actors.find(a => a.team === 1 && a.boss && (a.dead || a.yielded) && !a.dummy); if (boss && (cfg.bgm === 'boss' || Math.random() < .33)) { const id = dropFor(boss.realm || 2, G.S.armors || []); if (id) { (G.S.armors ||= []).push(id); const g = GRADES[ARMORS[id].grade]; drops.push(`<span style="color:${g.color}">${ARMORS[id].name}(${g.name})</span>`); } } }
       }
-      const meal = G.S.meal; if (meal && --meal.left <= 0) G.S.meal = null;
+      const meal = G.S.meal; if (!cfg.shadow && meal && --meal.left <= 0) G.S.meal = null;
       $('#hud').innerHTML = '';
       G.scene = prev === 'battle' ? 'field' : prev; G.battle = null; $('#stage').classList.remove('inbattle'); if (B.stage) G.hd?.resetCam?.();  // 3D 무대에서 돌아오면 마을 카메라를 주인공에게 바로 맞춘다
       resumeScene?.();
-      res({ outcome: o, exp: ex, silver: si, levelUp: up, drops, study });
+      res({ outcome: o, exp: ex, silver: si, levelUp: up, drops, study, trialLog:B.trialLog });
     };
   });
 }

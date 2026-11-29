@@ -1,3 +1,6 @@
+import { shadowHall } from './shadow-hall.js';
+import { readyForTrial } from './shadow-trial.js';
+import { playerRealm, NAME as REALM_NAMES } from './realm.js';
 import { rankOfArt, raiseArt, studyPrice } from './martial-study.js';
 import { disciplines, disciplineOf, practiceOf, equipWeapon, skillCost, skillCooldown, skillEstimate } from './training.js';
 import { changeGear, compareGear, gearRatings, numberText, projectGear, ratingChanges } from './gear-comparison.js';
@@ -8,7 +11,7 @@ import { MOVES as combatMoves } from './foes.js';
 import { TITLES } from './titles.js';
 import { G, IMG, ART, Input, Sound, $, $$, el, esc, toast, clamp, wait, fadeTo, TS, josa } from './core.js';
 import { Keys, KEY_ACTIONS, KEY_PRESETS } from './core.js';
-import { SKILLS, WEAPONS, HEARTS, ITEMS, rankOf, expNeed } from './data.js';
+import { SKILLS, WEAPONS, HEARTS, ITEMS, expNeed } from './data.js';
 import { LEAD_LOOK, canRomance, newState, stats, bonus, save, load, hasSave, saveToFile, loadFromFile, canEquip, DIFF, learn, have, give, take, SLOTS, slotInfo, autoInfo, saveSlot, loadSlot, delSlot, exportSlot, readSaveFile, importToSlot } from './state.js';
 import { DB, ACCS, FURN, TREES, HOUSES } from './items.js';
 import { icon } from './icons.js';
@@ -82,14 +85,14 @@ export function closeMenu() { G.chronicle?.closed(); G.keyWait = false; G.menuOp
 function menuKey(e) { if (G.keyWait) return; if (e.repeat || (Keys.is('opt', e.code) && document.activeElement?.tagName === 'INPUT')) return; if (e.code === 'Escape' || Keys.is('opt', e.code)) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }
 function drawMenu() {
   document.removeEventListener('keydown', menuKey); document.addEventListener('keydown', menuKey);
-  if ((tab==='chronicle' && G.battle) || (tab==='fighters' && !G.battle)) tab='stat';
+  if (((tab==='chronicle' || tab==='trial') && G.battle) || (tab==='fighters' && !G.battle)) tab='stat';
   const M = $('#modal'), S = G.S, tabs = [['stat', '상태'], ['skill', '초식'], ['tree', '트리'], ['mer', '경맥'], ['lib', '무공록'], ['gear', '장비'], ['bag', '소지품'], ['clan', '강호'], ['news', '소식'], ['party', '동료'], ['love', '인연'], ['fate', '인연의 실'], ['note', '수첩'], ['chronicle', '달맞이 행록'], ['save', '저장'], ['set', '설정']].filter(([k]) => (k !== 'fate' || S.mode !== 'free') && (k !== 'chronicle' || !G.battle));
   if (G.battle) tabs.splice(2,0,['fighters','참전 인물']);
   const keep = M.querySelector('.body')?.scrollTop || 0;
-  M.innerHTML = `<div class="menu"><div class="pane"><div class="tabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}<button class="x">닫기 (${Keys.label('opt')})</button></div><div class="body"></div></div></div>`;
+  M.innerHTML = `<div class="menu"><div class="pane"><div class="tabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab || (k==='stat' && tab==='trial') ? 'on' : ''}">${n}</button>`).join('')}<button class="x">닫기 (${Keys.label('opt')})</button></div><div class="body"></div></div></div>`;
   $$('.tabs button[data-t]', M).forEach(b => b.onclick = () => { tab = b.dataset.t; Sound.sfx('tick'); drawMenu(); });
   $('.tabs .x', M).onclick = closeMenu;
-  const B = $('.body', M); ({ fighters: tabFighters, stat: tabStat, skill: tabSkill, tree: tabTree, mer: tabMeridian, gear: tabGear, bag: tabBag, clan: S.mode === 'free' ? G.free.tab : tabClan, note: tabNote, chronicle: G.chronicle.tab, love: tabLove, save: B => slotPanel(B, true), set: tabSet, title: tabTitle, lib: G.arts.codex, party: G.party.tab, news: G.jh.tab, fate: G.fate.tab })[tab](B); B.scrollTop = keep;
+  const B = $('.body', M); ({ trial: shadowHall, fighters: tabFighters, stat: tabStat, skill: tabSkill, tree: tabTree, mer: tabMeridian, gear: tabGear, bag: tabBag, clan: S.mode === 'free' ? G.free.tab : tabClan, note: tabNote, chronicle: G.chronicle.tab, love: tabLove, save: B => slotPanel(B, true), set: tabSet, title: tabTitle, lib: G.arts.codex, party: G.party.tab, news: G.jh.tab, fate: G.fate.tab })[tab](B); B.scrollTop = keep;
 }
 function tabFighters(B) {
   B.innerHTML='<h2>참전 인물</h2>';
@@ -98,7 +101,7 @@ function tabFighters(B) {
     const moves=a.moves.map(k=>combatMoves[k]?.name || SKILLS[k]?.name || nativeMoveNames[k]).filter(Boolean);
     const title=document.createElement('h3'), gear=document.createElement('p'), skills=document.createElement('p');
     title.textContent=(a.team===0?'아군 · ':'상대 · ')+a.name;
-    gear.textContent=e?[e.weapon.name,e.armor.name,e.trinket.name].join(' · '):'타고난 무장';
+    gear.textContent=e?[e.weapon.name,e.armor.name,e.trinket.name].join(' · '):a.def_.mirrorWeapon?WEAPONS[a.def_.mirrorWeapon].name:'타고난 무장';
     skills.textContent='초식 · '+moves.join(' · ');
     line.append(title,gear,skills); B.append(line);
   }
@@ -114,11 +117,13 @@ function tabStat(B) {
     const d=disciplineOf(S,type),active=WEAPONS[S.weapon].type===type;
     return `<div class="disc-row ${active?'active':''}"><b>${d.name} · ${d.stage}</b><span>${fxText(d.fx) || '입문 효과 · '+fxText(disciplines[type].effect)}</span><small>${d.next?'다음 단계 '+d.points+' / '+d.next:'12 / 12'}${active?' · 현재 무기':''}</small></div>`;
   }).join('');
-  B.innerHTML = `<div class="two"><div><h2>${esc(S.name)}</h2><div class="hint" style="margin-bottom:6px">호칭 <b style="color:var(--red);font-weight:400">${esc(S.title)}</b> <button class="btn sm" id="ttl">바꾸기</button></div><div class="hint">경지 <b style="color:var(--red);font-weight:400">${rankOf(S.lv)}</b> · ${S.lv}성 · 다음 레벨까지 경험 ${need - S.exp}</div>
+  B.innerHTML = `<div class="two"><div><h2>${esc(S.name)}</h2><div class="hint" style="margin-bottom:6px">호칭 <b style="color:var(--red);font-weight:400">${esc(S.title)}</b> <button class="btn sm" id="ttl">바꾸기</button></div><div class="hint">경지 <b style="color:var(--red);font-weight:400">${REALM_NAMES[playerRealm(S)]}</b> · 레벨 ${S.lv} · 다음 레벨까지 경험 ${need - S.exp}</div>
+  ${G.battle?'':'<button class="btn sm" data-open-trial>그림자 수련장'+(readyForTrial(S)?' · 돌파 가능':'')+'</button>'}
   <div class="stat"><b>체력</b><span>${st.maxHp}</span></div><div class="stat"><b>내력</b><span>${st.maxMp} (초당 ${st.regen.toFixed(1)} 회복)</span></div><div class="stat"><b>공격력</b><span>${numberText(st.atk)}</span></div><div class="stat"><b>방어</b><span>${numberText(st.def)}</span></div><div class="stat"><b>은자</b><span>${S.silver} 냥</span></div><div class="stat"><b>금창약</b><span>${S.potion} / ${S.potionMax} 개</span></div><div class="stat"><b>내 집</b><span>${S.house.lv ? HOUSES[S.house.lv].name : '없음'}</span></div></div>
   <div><h2>능력치 ${S.pts > 0 ? `<span class="tag ult">남은 점수 ${S.pts}</span>` : ''}</h2>${line('str', '근력', S.str, '공격력')}${line('con', '근골', S.con, '체력과 방어')}${line('agi', '민첩', S.agi, '속도, 치명타, 쿨타임')}${line('inn', '내공', S.inn, '내력과 초식 위력')}
   <p class="hint" style="margin-top:12px">전투 경험으로 레벨을 올리면 능력치 점수를 얻습니다. ${S.study?'초식은 사용 횟수가 쌓이면 승급에 드는 무학이 줄어듭니다.':'초식은 많이 쓸수록 성이 오르고 강해집니다.'}</p></div></div><h2>병기 숙련</h2><p class="hint">계열마다 숙련이 높은 전용 초식 세 가지를 셉니다. 각 초식은 2성부터 성이 오를 때마다 1점을 보탭니다.</p><div class="discipline-grid">${schools}</div>`;
   $$('[data-up]', B).forEach(b => b.onclick = () => { S[b.dataset.up]++; S.pts--; Sound.sfx('tick'); drawMenu(); });
+  bindTrial(B);
   $('#ttl', B).onclick = () => { tab = 'title'; Sound.sfx('tick'); drawMenu(); };
 }
 function tabTitle(B) {
@@ -261,6 +266,13 @@ let treeTab = 'sword';
 export const nodeOpen = (n, tr) => !n.req.length || n.req.some(r => (G.S.tree[r] || 0) > 0);
 export function learnNode(n) { const S = G.S, r = S.tree[n.id] || 0; if (r >= n.max || (S.tp || 0) < 1 || !nodeOpen(n)) return false; S.tree[n.id] = r + 1; S.tp--; return true; }
 // 경맥 판(js/meridian.js): 맥마다 혈 셋(임·독맥은 넷). 뚫린 혈은 붉게, 뚫을 수 있는 혈은 금빛 테
+export function selectMenuTab(next) {
+  tab=next;drawMenu();$('#modal .body').scrollTop=0;
+}
+function bindTrial(body) {
+  const button=body.querySelector('[data-open-trial]');
+  if (button) button.onclick=()=>selectMenuTab('trial');
+}
 let selectedChannel='lung';
 function tabMeridian(B) {
   const s=G.S, m=MER.channels.find(ch=>ch.id===selectedChannel);
@@ -273,7 +285,7 @@ function tabMeridian(B) {
     return `<button class="btn sm" data-channel="${ch.id}" aria-pressed="${ch===m}">${ch.name} <small>${count}/${ch.pts.length}</small></button>`;
   }).join('');
   const points=m.pts.map((p,i)=>`<li class="${i<n?'opened':i===n?'next':''}"><span aria-hidden="true">${i<n?'●':'○'}</span><b>${p.name}</b><span>${fxText(p.fx)}</span><small>${i<n?'개방':MER.cost(m,i)+'점'}</small></li>`).join('');
-  B.innerHTML=`<div class="mer-top"><h2>경맥도</h2><span>깨달음 <b>${s.ins || 0}</b> · 지금 열 수 있는 혈 ${MER.availableCount(s)}개</span></div>
+  B.innerHTML=`<div class="mer-top"><h2>경맥도</h2><span>깨달음 <b>${s.ins || 0}</b> · 지금 열 수 있는 혈 ${MER.availableCount(s)}개</span>${G.battle?'':'<button class="btn sm" data-open-trial>돌파 수련</button>'}</div>
     <div class="mer-layout"><div><figure class="mer-atlas"><canvas width="432" height="308" role="img" aria-label="몸 앞면과 뒷면의 경맥도 · 선택한 맥 ${m.name}"></canvas><figcaption><span>앞</span><span>뒤</span></figcaption></figure>
     <h3>십이정경</h3><div class="mer-picks">${buttons(MER.MERIDIANS)}</div><h3>기경팔맥</h3><div class="mer-picks">${buttons(MER.VESSELS)}</div></div>
     <section class="note mer-detail"><h2>${m.name} <small>${m.what} · ${n}/${m.pts.length}혈</small></h2>
@@ -287,6 +299,7 @@ function tabMeridian(B) {
     <button class="btn sm" data-refund ${!refund || s.silver<price?'disabled':''}>환맥 · 은자 ${price}냥</button>
     <button class="btn sm" data-cancel-refund hidden>취소</button>
     <small>보유 ${s.silver}냥 · 되받을 깨달음 ${refund}</small></section></div>`;
+  bindTrial(B);
   const select=id=>{selectedChannel=id;drawMenu();};
   drawChannels(B.querySelector('canvas'),s,m,select);
   for(const b of B.querySelectorAll('[data-channel]')) b.onclick=()=>select(b.dataset.channel);
@@ -473,7 +486,7 @@ export function showResult(r) {
   return new Promise(res => {
     if (G.auto) return res();
     const h = $('#hud'), e = el('div', 'result');
-    e.innerHTML = `<h2>승리</h2><p>전투 경험 +${r.exp}${G.S.study && r.exp?' · 무학 +'+Math.floor(r.exp/2):''}${r.silver ? ` · 은자 +${r.silver}냥` : ''}</p>${r.drops && r.drops.length ? `<p>${r.drops.join(', ')}</p>` : ''}${r.study?`<p>집중 수련 · ${SKILLS[r.study.id].name} 숙련 +${r.study.gain}회 · ${r.study.rank}성${r.study.before<r.study.rank?' 달성':''}</p>`:''}${r.levelUp ? `<p style="color:var(--red)">경지가 깊어졌다! ${G.S.lv}성 (${rankOf(G.S.lv)})<br>메뉴에서 능력치와 무공 트리를 올리세요.</p>` : ''}<p class="hint">E 또는 누르기</p>`;
+    e.innerHTML = `<h2>승리</h2><p>전투 경험 +${r.exp}${G.S.study && r.exp?' · 무학 +'+Math.floor(r.exp/2):''}${r.silver ? ` · 은자 +${r.silver}냥` : ''}</p>${r.drops && r.drops.length ? `<p>${r.drops.join(', ')}</p>` : ''}${r.study?`<p>집중 수련 · ${SKILLS[r.study.id].name} 숙련 +${r.study.gain}회 · ${r.study.rank}성${r.study.before<r.study.rank?' 달성':''}</p>`:''}${r.levelUp ? `<p style="color:var(--red)">레벨 ${G.S.lv} · ${REALM_NAMES[playerRealm()]}<br>${readyForTrial(G.S)?'상태 메뉴에서 경지 돌파에 도전할 수 있습니다.':'메뉴에서 능력치와 무공 트리를 올리세요.'}</p>` : ''}<p class="hint">E 또는 누르기</p>`;
     h.appendChild(e); if (r.levelUp) Sound.sfx('ok3');
     let done = false; const go = () => { if (done) return; done = true; e.remove(); document.removeEventListener('keydown', kd); res(); };
     const kd = ev => { if (Keys.is('ok', ev.code) || Keys.is('atk', ev.code)) go(); }; document.addEventListener('keydown', kd); e.onclick = go; e.style.pointerEvents = 'auto';

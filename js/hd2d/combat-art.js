@@ -72,7 +72,8 @@ const specialGear = {
 };
 function equipment(actor, equipped, identity) {
   if (actor.equipment?.gear) return actor.equipment.gear;
-  if (actor.isPlayer) {
+  if (actor.isPlayer || actor.def_?.mirrorWeapon) {
+    equipped=actor.def_?.mirrorWeapon || equipped;
     if (specialGear[equipped]) return specialGear[equipped];
     if(actor.wpn==='Club')return 'ironfist';
   }
