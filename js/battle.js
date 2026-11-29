@@ -313,6 +313,7 @@ export class Battle {
       if (!isP && o.realm >= 3) { o.guardAI = Math.min(o.guardAI, .15); o.counterNext = 1; }  // 막고 곧바로 되받아친다
       const bd = this.calc(src, o, h, sk) * .22; o.hp -= bd; o.mp = Math.max(0, o.mp - bd * .4); this.num(o.x, o.y - 16, Math.round(bd), '#bbb', .8); Sound.sfx('mini', .8); this.addFx('spark', o.x + nx * -6, o.y - 6, .5);
       o.kx = nx * 40; o.ky = ny * 40; o.kT = .1;
+      if (isP && this.b.guardMp) o.mp=Math.min(o.maxMp,o.mp+this.b.guardMp);
       if (isP && o.mp <= 0) { o.st = 'stun'; o.stT = .7; this.say(o, '자세 무너짐', '#ff8f7a'); }
       return;
     }
@@ -362,6 +363,7 @@ export class Battle {
     let m = h.mul || 1;
     if (src.isPlayer) {
       const b = this.b;
+      if (src.hp < src.maxHp*.3) m *= 1+(b.lastStand || 0)/100;
       if (sk && !sk.basic) m *= skillPower(sk,masteryLv(sk.id || src.skKey),this.st,b);
       else m *= 1 + (b.basic || 0) / 100;
     }
@@ -381,7 +383,7 @@ export class Battle {
     if (!o.isPlayer && o.realm >= 3) { o.guardAI = Math.min(o.guardAI || 0, .08); o.counterNext = 1; }
     if (o.isPlayer) {
       if (G.arts && src?.skKey && src.st === 'skill') G.arts.parried(src.skKey);
-      o.mp = Math.min(o.maxMp, o.mp + 8);
+      o.mp = Math.min(o.maxMp, o.mp + 8 + (this.b.guardMp || 0));
       o.hp = Math.min(o.maxHp, o.hp + o.maxHp*.05*heartStrength(G.S,'mercy'));
       const reduction=2*heartStrength(G.S,'moon_heart');
       if (reduction) for (const k in o.cd) o.cd[k]=Math.max(0,o.cd[k]-reduction);
@@ -403,7 +405,10 @@ export class Battle {
     a.iframe -= dt; a.armor -= dt; a.dashCd -= dt; a.comboT -= dt; a.flash -= dt; a.counter -= dt; a.ghostT -= dt; a.atkCd -= dt; a.stagger = Math.max(0, (a.stagger || 0) - dt);
     for (const k in a.cd) if (a.cd[k] > 0) a.cd[k] -= dt0;
     for (const k in a.buffs) if (a.buffs[k] > 0) a.buffs[k] -= dt0;
-    if (a.isPlayer) a.mp = Math.min(a.maxMp, a.mp + a.regen * dt);
+    if (a.isPlayer) {
+      const regen=a.mp<a.maxMp*.3 && this.b.lowMpRegen ? 2*a.regen : a.regen;
+      a.mp=Math.min(a.maxMp,a.mp+regen*dt);
+    }
     if (a.maxPoise && a.st !== 'stun' && a.poise < a.maxPoise) a.poise = Math.min(a.maxPoise, a.poise + a.maxPoise * .03 * dt);
     a.hpLag = lerp(a.hpLag, a.hp / a.maxHp, .06);
     for (const d of a.dots) { d.t -= dt; d.n += dt; if (d.n >= .5) { d.n = 0; const v = Math.max(1, Math.round(d.dps * .5)); a.hp -= v; this.num(a.x, a.y - 16, v, '#b6e05c', .8); if (a.hp <= 0) { if (a.isPlayer) a.hp = 1; else this.kill(a, this.p); } } }

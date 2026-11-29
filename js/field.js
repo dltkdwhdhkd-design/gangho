@@ -1,4 +1,6 @@
 import { drawFerryRain, ferryRain } from './cheongha-scenery.js';
+import { caseHint } from './ferry-medicine.js';
+import { availableCount } from './meridian.js';
 import { discoverySpots, nearLeap, paintFinds } from './finds.js';
 import { addResidents, paintMeetingMark } from './people.js';
 // 마을과 산길을 걸어 다니는 화면
@@ -92,7 +94,17 @@ export class Field {
     if ($('#dbtn')) $('#dbtn').onclick = () => { if (!this.busy && !G.decor) G.life.openDecor(); };
     this.updateGoal();
   }
-  updateGoal() { const e = $('#goal'); if (e) { const g = G.S.goal; e.style.display = g ? 'block' : 'none'; e.innerHTML = `<b>목표</b>${g}`; } const b = $('#mbtn'); if (b) b.textContent = G.S.pts > 0 || G.S.tp > 0 ? `메뉴 (${Keys.label('opt')}) · 올릴 점수 있음` : `메뉴 (${Keys.label('opt')})`; }
+  updateGoal() {
+    const s=G.S, goal=$('#goal'), button=$('#mbtn'), task=caseHint(s);
+    if (goal) {
+      goal.style.display=s.goal || task?'block':'none';
+      goal.innerHTML=(s.goal?'<b>목표</b>'+s.goal:'')+(task?'<div class="case-goal"><b>약짐</b>'+task+'</div>':'');
+    }
+    if (button) {
+      const count=availableCount(s);
+      button.textContent=`메뉴 (${Keys.label('opt')})`+(count?' · 경맥 '+count:s.pts || s.tp?' · 올릴 점수 있음':'');
+    }
+  }
   async run(fn) {
     if (this.busy) return; rememberFieldPosition(); this.busy = true; Input.clear();
     try { await fn(); } catch (e) { console.error(e); }

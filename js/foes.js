@@ -49,6 +49,7 @@ export const FOES = {
   snake: F('독사', 'mon/Snake', 40, 8, 0, 60, 10, 2, 1.1, ['venom'], { mon: 1 }),
   raccoon: F('너구리', 'mon/Racoon', 46, 8, 1, 62, 10, 3, 1.1, ['bite', 'charge'], { mon: 1 }),
   bamboo: F('죽귀', 'mon/Bamboo', 60, 10, 3, 42, 14, 3, 1.3, ['slash', 'spit'], { mon: 1 }),
+  ferry_escort: F('야경꾼 진강', 'chars/Inspector', 76, 7, 2, 48, 0, 0, 1.45, ['slash', 'lunge'], { wpn: 'Sword', guard: .25 }),
   bandit: F('산적', 'chars/Villager2', 74, 11, 2, 52, 16, 6, 1.25, ['slash', 'lunge'], { wpn: 'Axe' }),
   archer: F('산적 궁수', 'chars/Samurai', 52, 11, 1, 46, 16, 6, 1.3, ['arrow'], { keep: 90 }),
   bruiser: F('산적 행동대장', 'chars/Caveman2', 170, 15, 4, 44, 44, 20, 1.2, ['heavy', 'slash', 'spin'], { wpn: 'BigSword', elite: 1, poise: 30 }),

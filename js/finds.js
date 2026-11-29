@@ -2,6 +2,7 @@ import { G, Keys, TS, Sound, toast } from './core.js';
 import { DB } from './items.js';
 import { WEAPONS } from './data.js';
 import { give } from './state.js';
+import { canRecoverMedicine, recoverMedicine } from './ferry-medicine.js';
 import { awardStudy } from './martial-study.js';
 
 // The positions are in the map author's tile coordinates (before map.k).
@@ -49,8 +50,9 @@ export function discoverySpots(m,s) {
   for (const [id,name,x,y,item,amount,need,fromX,fromY] of FINDS[m.id] || []) {
     const key=m.id+':'+id, [px,py]=landmark(m,x,y), done=!!s.finds?.[key];
     const open=() => {
-      if (s.finds?.[key]) return toast('이미 열어 본 곳이다.');
       if (need && !s.crossings?.[key]) return toast('발자국이 있는 자리에서 경공으로 건너오자.');
+      const cargo=recoverMedicine(s,key), message='마른 약짐을 건졌다. 나루 서쪽의 죽란에게 돌아가자.';
+      if (s.finds?.[key]) return toast(cargo?message:'이미 열어 본 곳이다.');
       const owned=WEAPONS[item] && s.weapons.includes(item);
       if (item==='silver' || (item==='study' && !s.study)) s.silver+=amount;
       else if (item==='study') awardStudy(s,amount);
@@ -60,10 +62,10 @@ export function discoverySpots(m,s) {
       } else give(item,amount);
       (s.finds ??= {})[key]=1;
       const reward=item==='silver'||(item==='study'&&!s.study) ? '은자 '+amount+'냥' : item==='study' ? '무학 '+amount : WEAPONS[item] ? (owned?'은자 '+Math.round(WEAPONS[item].price/4)+'냥':WEAPONS[item].name) : DB[item].name+' × '+amount;
-      Sound.sfx('bonus'); toast(name+' · '+reward,3);
+      Sound.sfx('bonus'); toast(name+' · '+reward+(cargo?' · '+message:''),cargo?5:3);
       if (key==='cheongha:dock') s.notes.push('나루 찻상자의 쪽지 · 표사 하진에게 첫물차를 돌려주자.');
     };
-    out.push(spot(px,py,{kind:'find',key,done,hint:name+(done?' · 비어 있음':' 열기'),act:open}));
+    out.push(spot(px,py,{kind:'find',key,done,hint:name+(canRecoverMedicine(s,key)?' · 약짐 건지기':done?' · 비어 있음':' 열기'),act:open}));
     if (!need) continue;
     const origin=landmark(m,fromX,fromY);
     for (const [at,to,back] of [[origin,[px,py],false],[[px,py],origin,true]]) {

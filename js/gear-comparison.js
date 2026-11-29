@@ -36,6 +36,8 @@ const fields = [
   ['mpHit','기본 공격 적중 내력'],['parry','튕겨내기 시간','초'],['critDmg','치명 피해','%'],
   ['ult','절초 추가 위력','%'],['potion','금창약 회복량','%'],['lifeHit','타격 흡혈','%'],
   ['incoming','받는 피해','%',true],['fury','체력 절반 미만 위력','%'],['mercy','튕겨내기 체력 회복','%'],
+  ['lowMpRegen','내력 30% 미만 회복 배율','배'],['lastStand','체력 30% 미만 추가 피해','%'],
+  ['guardMp','막기 성공 추가 내력'],['dashCd','경공 대기','초',true],['dashInv','경공 무적','초'],
   ['moon','튕겨내기 대기 단축','초'],['killHeal','격파 시 체력 회복','%'],
 ];
 export function gearRatings(s) {
@@ -47,6 +49,8 @@ export function gearRatings(s) {
     poise:100+(b.poiseDmg || 0),mpHit:basicMpReturn(b),parry:parryWindow(b),
     critDmg:160+(b.critDmg || 0),ult:b.ult || 0,potion:35*(1+(b.potion || 0)/100),
     lifeHit:b.lifeHit || 0,incoming:100-10*heartStrength(s,'iron_shirt'),fury:100+25*heartStrength(s,'fury'),
+    lowMpRegen:b.lowMpRegen?2:1,lastStand:b.lastStand || 0,guardMp:b.guardMp || 0,
+    dashCd:.6+(b.dashCd || 0),dashInv:.2+(b.dashInv || 0),
     mercy:5*heartStrength(s,'mercy'),moon:2*heartStrength(s,'moon_heart'),killHeal:b.killHeal || 0,
   };
 }
