@@ -51,4 +51,4 @@
 
 ---
 
-다음 단계: 3번 `room1` 방의 벽: 벽 무늬, 아랫단과 들보, 나무 무늬 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md
+다음 단계: 4번 `room2` 방의 벽: 창과 문, 벽에 거는 것 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room2.md

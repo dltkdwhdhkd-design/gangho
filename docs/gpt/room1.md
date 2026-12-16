@@ -2,9 +2,9 @@
 
 단계 이름 `room1` · 종류: 그림 장 · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-방의 벽과 기둥은 블렌더 조각으로 서 있는데 겉무늬가 임시다. 이 세 장을 받으면 벽이 회벽·판자·벽돌·흙벽으로, 기둥과 가구가 제 나뭇결로 바뀐다. 방 바닥 무늬(FL1)는 받아서 깔았다.
+방의 벽, 아랫단, 들보와 기둥에 WL1~WL3을 쓴다. FL1은 바닥 무늬다. 대나무와 창호지는 예비 무늬로 보관한다.
 
-**이 단계에서 만들 것: 3개** (이미 받은 1개는 아래에 '받음'으로 적혀 있다. 다시 만들지 않는다.)
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,29 +26,17 @@
 
 ## 만들 것
 
-### 1. `WL1.png` — 방 벽 무늬 여섯 (정면, 이어 붙는 정사각형, 3열 2행)
+### 1. `WL1.png` — 방 벽 무늬 여섯 (정면, 이어 붙는 정사각형, 3열 2행) — **받음**
 
-벽의 넓은 면에 되풀이해 입힌다. 창도 기둥도 그리지 않는다(따로 붙인다).
+저장소에 있다. 다시 만들지 않는다.
 
-```text
-Seamless wall texture sheet in exactly the same layout, pixel size and pixel-art style as the square texture swatches (roof tiles, wooden planks, cracked earth) in the reference image: 6 square swatches in 3 columns x 2 rows separated by thin solid pure blue #0000FF lines. Interior wall surfaces of Ming-dynasty buildings, flat front view, no perspective, no cast shadows, even lighting, no windows, no posts, no objects. Each swatch is filled edge to edge and must tile seamlessly left-right and top-bottom: 1) rough beige-grey lime plaster with a coarse grainy surface and faint darker stains, the same plaster as the house walls in the reference image, 2) smooth cream-white plaster with a few hairline cracks, 3) dark brown vertical wooden plank wall with visible grain and narrow dark gaps between planks, 4) grey fired-brick wall in regular courses with thin pale mortar lines, 5) yellow-brown rammed-earth wall with straw flecks and small pebbles, 6) dark blue-grey dressed stone block wall, large blocks, slightly damp. Muted, slightly dark colours. Crisp chunky pixels, no anti-aliasing, no text.
-```
+### 2. `WL2.png` — 벽의 아랫단과 들보 여섯 (정면, 옆으로 이어 붙는 긴 띠, 1열 6행) — **받음**
 
-### 2. `WL2.png` — 벽의 아랫단과 들보 여섯 (정면, 옆으로 이어 붙는 긴 띠, 1열 6행)
+저장소에 있다. 다시 만들지 않는다.
 
-벽 맨 아래에 두르는 단(1~3)과 벽 맨 위에 얹는 들보(4~6)다. 옆으로만 이어 붙는다.
+### 3. `WL3.png` — 기둥과 가구의 나무 무늬 여섯 (정면, 이어 붙는 정사각형, 3열 2행) — **받음**
 
-```text
-Horizontal strip texture sheet for a pixel-art wuxia RPG, in exactly the same pixel size and pixel-art style as the wall sheets in the reference image: 6 long horizontal strips stacked in 1 column x 6 rows on a solid flat pure blue #0000FF background, with a blue gap between strips. Flat front view, no perspective, no cast shadows, even lighting. Every strip is about 8 times wider than tall, its left and right ends are cut straight, and it must tile seamlessly left to right: 1) wall base course of rough grey fieldstones set in mortar, like the stone base of the house walls in the reference image, 2) wall base course of large dressed grey stone blocks, 3) dark brown wooden wainscot made of framed panels, 4) plain dark brown wooden beam with visible grain and a few iron nail heads, 5) red-lacquered beam with a thin gold line along its top and bottom edges, 6) painted temple beam: blue-green ground with a repeating gold cloud-scroll pattern, Ming style. Crisp chunky pixels, no anti-aliasing, no text.
-```
-
-### 3. `WL3.png` — 기둥과 가구의 나무 무늬 여섯 (정면, 이어 붙는 정사각형, 3열 2행)
-
-기둥, 문틀, 탁자와 선반 같은 나무 모형의 겉에 입힌다.
-
-```text
-Seamless material texture sheet in exactly the same layout, pixel size and pixel-art style as the square texture swatches (roof tiles, wooden planks, cracked earth) in the reference image: 6 square swatches in 3 columns x 2 rows separated by thin solid pure blue #0000FF lines. Flat front view, no perspective, no cast shadows, even lighting, no objects. Each swatch is filled edge to edge and must tile seamlessly left-right and top-bottom: 1) dark brown hardwood with vertical grain, for posts and furniture, 2) worn red-lacquered wood with vertical grain and a few small chips, 3) pale unpainted pine with vertical grain and a few knots, 4) black lacquered wood with faint grain, 5) bamboo poles standing side by side, with nodes, 6) off-white rice paper with a faint fibre texture, for window panes and lanterns. Crisp chunky pixels, no anti-aliasing, no text.
-```
+저장소에 있다. 다시 만들지 않는다.
 
 ### 4. `FL1.png` — 방 바닥 무늬 여섯 (바로 위에서, 이어 붙는 정사각형, 3열 2행) — **받음**
 

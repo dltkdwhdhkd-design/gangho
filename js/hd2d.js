@@ -264,7 +264,7 @@ async function loadModel(n) { try { if (!GLL) { const [{ GLTFLoader }, { Meshopt
     const glow = /^(win|lantern)/.test(nm), furn = /^fn_/.test(n);
     // sh: 낮은 땅(골짜기)에 선 절벽 조각은 그 땅만큼 어둡게(terrain의 lowShade와 같은 값). kind: 바위 빛깔을 지도에 맞춰 바꿀 때(모래땅의 바위는 갈색), 방 벽 조각은 벽 종류(palette.js WALLS)
     const mkm = (sh = 1, kind) => { if (top) { const m = topMat(vc); m.color.setScalar(sh); return m; }
-      if (pal) { const pt = pal.rock ? rockTex(ROCKT_OK(kind) || pal.rock) : previewTex(fieldKitTexture((wl && WKIND[kind]?.[nm]) || pal.t, wl || furn)), m = pt ? palMat(pt, pal.lie) : new T.MeshLambertMaterial({ color: sm.color }); if (sh !== 1) m.color.multiplyScalar(sh); if (furn) m.color.multiplyScalar(FURNK); return m; }
+      if (pal) { const pt = pal.rock ? rockTex(ROCKT_OK(kind) || pal.rock) : previewTex(fieldKitTexture((wl && WKIND[kind]?.[nm]) || pal.t, furn || nm === 'wl_roof')), m = pt ? palMat(pt, pal.lie) : new T.MeshLambertMaterial({ color: sm.color }); if (sh !== 1) m.color.multiplyScalar(sh); if (furn) m.color.multiplyScalar(FURNK); return m; }
       const tt = rk && kind ? rockTex(kind) : t, m = new T.MeshLambertMaterial({ map: tt || null, color: tt ? 0xffffff : rk ? 0x8a8478 : sm.color, vertexColors: vc }); if (glow) { m.emissive = new T.Color(nm === 'win' ? 0xffb050 : nm === 'win_paper' ? 0xffe6b8 : 0xff6a30); if (tt) m.emissiveMap = tt; m.emissiveIntensity = 0; m.userData.paper = nm === 'win_paper'; GLOW.push(m); }
       // 바위: 그늘진 면이 까맣게 죽지 않게 제 빛깔을 조금 낸다(모난 면마다 밝기가 크게 달라 얼룩져 보였다)
       if(n==='interior_joinery')m.color.multiplyScalar(1.38);
@@ -1204,7 +1204,7 @@ function foreground() {
 // ── 빛 ──
 const ROOMSUN = [.14, .8, .58];
 // 방 안의 빛: 바깥의 낮 빛(센 해, 누렇게 물들이기)을 그대로 쓰면 방이 온통 주황이다(기준 그림은 주황 8%, 거의 검정 48%, 밝기 48).
-// 해를 약하게, 물들이기를 빼고, 채도를 낮추고, 낮에도 등불을 켠다. 방 바닥과 벽 그림(FL1, WL1)이 오면 다시 맞춘다
+// 해를 약하게, 물들이기를 빼고, 채도를 낮추고, 낮에도 등불을 켠다. 방 바닥과 벽 그림(FL1, WL1)을 쓴다
 // 2026-11-21: 직접 잰 방(소림의 방, 무당 삼청전 안)은 밝기 37, 거의 검정이 5할이고 등롱 둘레만 밝았다. 우리 방은 밝기 52~64, 거의 검정 5~13%였다. 해와 하늘빛을 줄이고 등불을 키워 밝기 40~58, 거의 검정 14~30%로 옮겼다(사람이 어둠에 묻히지 않는 데까지만)
 const ROOMT = { day: { sunC: '#fff0d8', sunI: 2.1, sky: '#9a9486', gnd: '#3a3026', hemI: .48, fill: .17, con: 1.30, vig: 1.1, tint: [1, .98, .91], expo: .86, sat: .74, warm: 0, lamp: .75 },
   night: { sunC: '#ffc890', sunI: 1.5, sky: '#6e5e4c', gnd: '#261e16', hemI: .62, fill: .1, con: 1.2, vig: 1.05, tint: [1, .95, .88], expo: .9, sat: .85, warm: 0, lamp: 1.2 } }, ROOML = {};  // 밤의 방은 달빛이 아니라 촛불 빛이다: 누렇고 어둑하게, 등불 둘레가 밝다

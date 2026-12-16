@@ -2,7 +2,7 @@
 
 도트 무협 게임 '강호행'에 아직 없는 그림(사람 도트, 일러스트, 효과, 무늬와 소품, 화면 틀, 아이콘, 장면 그림)과 블렌더 모형을 **한 줄로 세운 차례표**다. 위에서부터 한 단계씩 받는다. 단계마다 문서가 하나씩 있고, 그 문서에 규칙·크기·칸 배치·파일 이름이 다 적혀 있다.
 
-단계 97개, 만들 것 426개 가운데 157개를 받았다. **지금 할 차례는 3번 `room1`**: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md
+단계 97개, 만들 것 426개 가운데 160개를 받았다. **지금 할 차례는 4번 `room2`**: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room2.md
 
 2026-11-21에 처음부터 다시 썼다. 전에는 요청서가 종류마다 따로 열 군데에 흩어져 있었다(`docs/chatgpt-*.md`. 받은 기록은 거기 그대로 있다). 이 문서와 단계 문서는 `python3 tools/gpt_queue.py`가 만든다. "받음"은 저장소에 그 그림이나 모형이 들어와 있는지를 보고 스스로 적는다. 사람 도트와 동작은 원본 대신 게임용 시트가 있어도 센다. 이 수치는 수령 집계이며 게임 구현률과는 다르다. 받은 단계는 지우지 않는다.
 
@@ -65,7 +65,7 @@ https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 |---|---|---|---|---|---|---|
 | 1 | `act0` | 주인공의 무기별 동작 칸(큰 칼, 창, 봉) | 동작 칸 | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/act0.md |
 | 2 | `fx1` | 검기 1: 초승달 베기, 맞는 번쩍, 큰 반달 | 효과 | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx1.md |
-| 3 | `room1` | 방의 벽: 벽 무늬, 아랫단과 들보, 나무 무늬 | 그림 장 | 4 | 일부 받음(남은 것 3) | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md |
+| 3 | `room1` | 방의 벽: 벽 무늬, 아랫단과 들보, 나무 무늬 | 그림 장 | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md |
 | 4 | `room2` | 방의 벽: 창과 문, 벽에 거는 것 | 그림 장 | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room2.md |
 | 5 | `m5` | 모형 M5: 눈에 띄는 것: 문, 정자, 탑, 석등 | 모형(블렌더) | 7 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m5.md |
 | 6 | `walk01` | 사람 도트 1: 혁련하, 혜공, 사이라 | 도트(걷기) | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk01.md |
