@@ -57,4 +57,4 @@
 
 ---
 
-다음 단계: 4번 `room2` 방의 벽: 창과 문, 벽에 거는 것 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room2.md
+다음 단계: 5번 `m5` 모형 M5: 눈에 띄는 것: 문, 정자, 탑, 석등 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m5.md

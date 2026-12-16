@@ -43,14 +43,48 @@ export function roomWalls(m) {
   for (const x of posts) add('rw_post', x, TS);
   // 창: 기둥 사이 칸마다 한 칸(16) 간격으로 줄지어. 창턱 높이 17. 문양판이 걸리는 가운데 칸은 비운다
   const edges = [XW + 2, ...posts, W - XW - 2];
-  if (WIN[kind]) for (let k = 0; k < edges.length - 1; k++) { const c = (edges[k] + edges[k + 1]) / 2, wide = edges[k + 1] - edges[k];
-    if (face && Math.abs(c - W / 2) < 8) continue;
-    if(silkBay(m,k,edges.length-1)){add('silk',c,TS+2,{z:17});continue;}
-    const cnt = Math.max(1, Math.min(WIN[kind], Math.floor((wide - 6) / TS))); for (let q = 0; q < cnt; q++) add('rw_window', c + TS * (q - (cnt - 1) / 2), TS, { z: 17 }); }
-  if (face) add('rw_emblem', W / 2, TS, { z: 20 });
+  const bays = edges.length - 1, mid = Math.floor(bays / 2);
+  const inn = m.roomKind === 'inn' || ['inn','inn2'].includes(m.id);
+  const study = ['lib','book','elder'].includes(m.roomKind) || ['library','sutra'].includes(m.id);
+  for (let k = 0; k < bays; k++) {
+    const c = (edges[k] + edges[k+1]) / 2, wide = edges[k+1] - edges[k];
+    const hang = (panel, w, z, fallback = '') =>
+      add(fallback, c, TS, { panel, width: Math.min(w, wide - 6), z });
+    if (face && k === mid) {
+      hang('disc', 28, 17, 'rw_emblem');
+      if (wide >= 48) hang('couplets', Math.min(49, wide - 6), 12);
+      continue;
+    }
+    if (kind === 'brick' || kind === 'dark') {
+      if (k === mid) hang('display', 30, 21);
+      else if (k === 0) hang('ink', 12, 14);
+      continue;
+    }
+    if (silkBay(m, k, bays)) {
+      if (face) hang(k === 0 ? 'landscape' : 'ink', 13, 14, 'silk');
+      else if (inn || study) hang('landscape', 13, 14, 'silk');
+      else add('silk', c, TS+2, {z:17});
+      continue;
+    }
+    if (inn && k === mid) {
+      hang('wide', 35, 15, 'rw_window');
+      hang('plaque', 25, 35);
+    } else if (study || kind === 'hall') {
+      hang('moon', 26, 16, 'rw_window');
+    } else if (kind === 'plank' && k === mid) {
+      hang('doors', 25, 8, 'rw_window');
+    } else if (kind === 'earth') {
+      hang('awning', 21, 24, 'rw_window');
+    } else if (WIN[kind]) {
+      const count = Math.max(1, Math.min(WIN[kind], Math.floor((wide - 6) / TS)));
+      for (let j = 0; j < count; j++)
+        add('rw_window', c + TS * (j - (count - 1) / 2), TS,
+            { panel: (j + k) % 3 === 0 ? 'blind' : 'lattice', width: 14, z: 17 });
+    }
+  }
   // 옆벽: 세 조각마다 사이기둥, 그 사이에 창 하나
   for (let j = 1; j < n; j++) if (j % 3 === 0) { add('rw_post', XW, TS + L * j, { rot: 1 }); add('rw_post', W - XW, TS + L * j, { rot: 3 }); }
-  if (WIN[kind] >= 2) for (let j = 1; j < n; j += 3) { const y = TS + L * (j + .5); add('rw_window', XW, y, { rot: 1, z: 17 }); add('rw_window', W - XW, y, { rot: 3, z: 17 }); }
+  if (WIN[kind] >= 2) for (let j = 1; j < n; j += 3) { const y = TS + L * (j + .5); add('rw_window', XW, y, { rot: 1, z: 17, panel: 'lattice', width: 14 }); add('rw_window', W - XW, y, { rot: 3, z: 17, panel: 'lattice', width: 14 }); }
   // 남쪽 가장자리의 문지방 돌
   const ns = Math.max(1, Math.round(inner / TS)); for (let i = 0; i < ns; i++) add('rw_sill', XW + inner * (i + .5) / ns, H - 5, { sx: inner / ns / TS });
   return { kind, parts: P };
