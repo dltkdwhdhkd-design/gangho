@@ -2,9 +2,9 @@
 
 단계 이름 `walk16` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다. (문파 장문인과 세가 가주)
+문파 장문인과 세가 가주의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `clan_haenam-walk.png` — 임해조 (해남파 장문인) — 키 `clan_haenam`
+### 1. `clan_haenam-walk.png` — 임해조 (해남파 장문인) — 키 `clan_haenam` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_haenam_n.webp
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `clan_cheonsan-walk.png` — 고산옥 (천산파 장문인) — 키 `clan_cheonsan` — **받음**
 
-인물: 쉰 살 남자. 햇볕에 그을린 얼굴, 소금기 밴 남색 무복, 걷어 올린 소매와 굵은 팔, 허리에 찬 칼, 뱃사람처럼 웃음기 있는 눈.
-```
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `clan_cheonsan-walk.png` — 고산옥 (천산파 장문인) — 키 `clan_cheonsan`
+### 3. `clan_jangbaek-walk.png` — 박무산 (장백파) — 키 `clan_jangbaek` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_cheonsan_n.webp
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `clan_bukhae-walk.png` — 설한연 (북해빙궁주) — 키 `clan_bukhae` — **받음**
 
-인물: 서른여덟 살 여성. 짧게 묶은 검은 머리, 흰 털을 덧댄 푸른 겨울 무복, 몸선이 드러나는 옷, 볼륨 있는 몸매, 허리에 찬 가는 검, 무뚝뚝하고 피곤한 눈.
-```
-
-### 3. `clan_jangbaek-walk.png` — 박무산 (장백파) — 키 `clan_jangbaek`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_jangbaek_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔다섯 살 남자. 호랑이 가죽을 덧댄 겨울옷, 짧은 수염, 굵은 몸, 긴 창, 말수 적어 보이는 표정.
-```
-
-### 4. `clan_bukhae-walk.png` — 설한연 (북해빙궁주) — 키 `clan_bukhae`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_bukhae_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른 살 여성. 허리까지 오는 은백색 머리, 흰 털을 두른 얼음빛 비단옷, 몸선이 드러나는 옷, 볼륨 있는 몸매, 가는 검, 차갑게 내려다보는 눈.
-```
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 81번 `walk17` 사람 도트 17: 금강 법왕, 자운 사태 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk17.md
+다음 단계: 83번 `cg02` 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md

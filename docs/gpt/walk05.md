@@ -2,9 +2,9 @@
 
 단계 이름 `walk05` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-이야기에서 주인공과 맞서거나 운명이 갈리는 사람들이다. 일러스트는 있고 도트가 없다. (이야기에서 맞서는 사람)
+이야기에서 맞서는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 3개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,35 +26,17 @@
 
 ## 만들 것
 
-### 1. `chief-walk.png` — 연경추 (정천맹주, 실은 마교 심마) — 키 `chief`
+### 1. `chief-walk.png` — 연경추 (정천맹주, 실은 마교 심마) — 키 `chief` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/chief_n.webp
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `namhwa-walk.png` — 남화 (오독문주) — 키 `namhwa` — **받음**
 
-인물: 쉰다섯 살 남자, 무림맹주. 단정히 빗은 흑발과 희끗한 수염, 검푸른 장포, 손에 찻잔. 자애롭게 웃고 있지만 눈은 전혀 웃지 않는 표정.
-```
+게임용 걷기 시트 `walk23.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `namhwa-walk.png` — 남화 (오독문주) — 키 `namhwa`
+### 3. `manhwa-walk.png` — 만화부인 (하오문주) — 키 `manhwa` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/namhwa_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔 살 여성. 몸에 붙는 남색 옷에 뱀 무늬 은 장신구, 풍만한 몸매, 작은 독항아리, 미소.
-```
-
-### 3. `manhwa-walk.png` — 만화부인 (하오문주) — 키 `manhwa`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/manhwa_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔 살 여성. 어깨가 드러난 모란 무늬 화려한 장포, 풍만한 몸매, 곰방대, 모든 소문을 아는 눈.
-```
+게임용 걷기 시트 `walk23.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 

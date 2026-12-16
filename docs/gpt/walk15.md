@@ -2,9 +2,9 @@
 
 단계 이름 `walk15` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다. (문파 장문인과 세가 가주)
+문파 장문인과 세가 가주의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `clan_eon-walk.png` — 언창호 (진주언가) — 키 `clan_eon`
+### 1. `clan_eon-walk.png` — 언창호 (진주언가) — 키 `clan_eon` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_eon_n.webp
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 4, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `clan_jeonjin-walk.png` — 장양 진인 (전진교) — 키 `clan_jeonjin` — **받음**
 
-인물: 마흔 살 거한. 사자 갈기처럼 뻗친 머리, 가슴이 드러난 무복, 붕대 감은 주먹, 단순해 보이는 표정.
-```
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `clan_jeonjin-walk.png` — 장양 진인 (전진교) — 키 `clan_jeonjin`
+### 3. `clan_mosan-walk.png` — 허정자 (모산파) — 키 `clan_mosan` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_jeonjin_n.webp
+게임용 걷기 시트 `walk19.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `clan_noeum-walk.png` — 무량 법사 (뇌음사) — 키 `clan_noeum` — **받음**
 
-인물: 예순 살 남자 도사. 회색 도포, 단정히 묶은 희끗한 상투, 곧은 자세, 손에 든 불진, 깐깐한 눈.
-```
-
-### 3. `clan_mosan-walk.png` — 허정자 (모산파) — 키 `clan_mosan`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_mosan_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰다섯 살 남자 도사. 누런 도포, 소매에 꽂은 부적 여러 장, 복숭아나무 칼, 장난기 있는 눈.
-```
-
-### 4. `clan_noeum-walk.png` — 무량 법사 (뇌음사) — 키 `clan_noeum`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_noeum_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 일흔 살 남자 승려. 서역풍 붉은 가사, 긴 흰 눈썹, 여윈 몸, 긴 석장, 속을 알 수 없는 여유로운 미소.
-```
+게임용 걷기 시트 `walk19.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 80번 `walk16` 사람 도트 16: 임해조, 고산옥, 박무산, 설한연 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk16.md
+다음 단계: 83번 `cg02` 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md

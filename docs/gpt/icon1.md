@@ -46,4 +46,4 @@
 
 ---
 
-다음 단계: 42번 `walk09` 사람 도트 9: 동네 꼬마, 개방 거지, 창운문 제자, 꽃 파는 노파 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk09.md
+다음 단계: 44번 `rock1` 산길: 바위 무늬, 산길에 놓는 것 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/rock1.md

@@ -2,9 +2,9 @@
 
 단계 이름 `walk01` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-함께 다니는 동료와 히로인인데 새 도트가 없어서 지금은 비슷한 다른 사람의 그림을 빌려 쓴다. 일러스트는 있다. (동료와 히로인)
+동료와 히로인의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 3개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,35 +26,17 @@
 
 ## 만들 것
 
-### 1. `hyeok-walk.png` — 혁련하 (히로인, 천마신교 성녀) — 키 `hyeok`
+### 1. `hyeok-walk.png` — 혁련하 (히로인, 천마신교 성녀) — 키 `hyeok` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/hyeok_n.webp
+게임용 걷기 시트 `walk22.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `c_hyegong-walk.png` — 혜공 (취승) — 키 `c_hyegong` — **받음**
 
-인물: 스물여섯 살 여성, 서역 마교의 성녀. 긴 흑발에 붉은 눈, 어깨와 등이 드러나고 옆이 깊게 트인 검은 제의복에 금실과 붉은 초승달 무늬, 풍만한 몸매. 차분하고 슬픈 듯한 위엄 있는 표정.
-```
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `c_hyegong-walk.png` — 혜공 (취승) — 키 `c_hyegong`
+### 3. `c_saira-walk.png` — 사이라 (서역 여검객) — 키 `c_saira` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/c_hyegong_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰 살 남자 승려. 풀어헤친 낡은 승복, 까칠한 수염, 허리에 찬 호리병, 붉어진 코, 반쯤 감긴 눈, 그래도 눈빛은 맑음.
-```
-
-### 3. `c_saira-walk.png` — 사이라 (서역 여검객) — 키 `c_saira`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/c_saira_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른 살 여성. 서역풍 붉은 비단옷과 금장식, 얇은 베일을 어깨에 두름, 몸선이 드러나는 옷, 볼륨 있는 몸매, 짙은 눈매, 곧은 세검, 말없이 노려보는 표정.
-```
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -71,4 +53,4 @@
 
 ---
 
-다음 단계: 7번 `walk02` 사람 도트 2: 갈 선생, 양춘, 구 노창 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk02.md
+다음 단계: 8번 `fx2` 검기 2: 찌르기, 회전 베기, 날아가는 검기 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx2.md

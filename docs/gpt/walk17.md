@@ -2,9 +2,9 @@
 
 단계 이름 `walk17` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다. (문파 장문인과 세가 가주)
+문파 장문인과 세가 가주의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 2개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,25 +26,13 @@
 
 ## 만들 것
 
-### 1. `clan_podalra-walk.png` — 금강 법왕 (포달랍궁) — 키 `clan_podalra`
+### 1. `clan_podalra-walk.png` — 금강 법왕 (포달랍궁) — 키 `clan_podalra` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_podalra_n.webp
+게임용 걷기 시트 `walk19.webp`에 등록됨(행 번호 4, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `clan_pota-walk.png` — 자운 사태 (보타문) — 키 `clan_pota` — **받음**
 
-인물: 예순 살 거구의 승려. 금색과 자주색 가사, 높은 법관, 손에 든 금강저, 두꺼운 목, 온화한데 압도적인 표정.
-```
-
-### 2. `clan_pota-walk.png` — 자운 사태 (보타문) — 키 `clan_pota`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_pota_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 예순 살 비구니. 회색 승복, 긴 염주, 허리에 찬 가는 칼, 잔잔한 미소, 그래도 눈빛은 매서움.
-```
+게임용 걷기 시트 `walk19.webp`에 등록됨(행 번호 5, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 

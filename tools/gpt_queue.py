@@ -4,7 +4,7 @@
 #   python3 tools/gpt_queue.py --check   저장된 것과 다르면 1 (tools/check.sh가 부른다)
 # 무엇을 받는지: 그림은 tools/gpt/items.json, 모형은 tools/blender/spec.json, 사람은 tools/people_new.py(새 사람)와 docs/art-requests.md(일러스트가 있는 사람).
 # 차례는 아래 ORDER. 단계의 이름(파일 이름)은 바꾸지 않는다: ChatGPT 대화에 그 주소가 남아 있다. 새 단계는 새 이름으로 끼워 넣는다.
-# "받음"은 저장소를 보고 스스로 적는다: 사람 도트와 동작 칸은 assets/hd2d/preview/people.json, 일러스트와 장면 그림은 assets/art/list.json,
+# "받음"은 저장소를 보고 스스로 적는다: 사람 도트와 동작 칸은 assets/hd2d/field/walk.json과 해당 시트, assets/hd2d/preview/people.json, 일러스트와 장면 그림은 assets/art/list.json,
 # 효과는 assets/fx2/fx.json, 그림 장은 art-src/chatgpt/<이름>.png, 모형은 spec.json의 got과 assets/hd2d/models/kit.json.
 import os, re, json, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,12 +29,18 @@ def sprite(k):
     for n in (k + '-src.png', k + '-walk.png'):
         if have_src(n): return U('art-src/chatgpt/' + n)
     if have_src(k + '-a.png'): return U('art-src/chatgpt/' + k + '-a.png') + (' (옆모습은 ' + U('art-src/chatgpt/' + k + '-b.png') + ')' if have_src(k + '-b.png') else '')
-    if k in WALK: return U('assets/hd2d/field/' + WALK[k][0] + '.webp')
+    if field_sheet(k): return U('assets/hd2d/field/' + WALK[k][0] + '.webp')
     return U('assets/hd2d/preview/n_' + k + '.webp')
 
 # ── 받았는지 ──
-got_walk = lambda k: k in WALK or 'n_' + k in PEOPLE
-got_act = lambda k: k in WALK or (k + '_act') in PEOPLE or ('n_' + k + '_act') in PEOPLE
+def field_sheet(k, action=False):
+    if k not in WALK: return False
+    page = WALK[k][0]
+    if action: page = page.replace('walk', 'combat')
+    return os.path.isfile(os.path.join(ROOT, 'assets', 'hd2d', 'field', page + '.webp'))
+
+got_walk = lambda k: field_sheet(k) or 'n_' + k in PEOPLE
+got_act = lambda k: field_sheet(k, action=True) or (k + '_act') in PEOPLE or ('n_' + k + '_act') in PEOPLE
 got_ill = lambda k: k + '_n' in ART
 got_sheet = lambda code: have_src(code + '.png')
 got_fx = lambda f: f in FX or have_src(f + '.png')
@@ -258,20 +264,19 @@ step('icon2', 'icon', '아이콘 2: 옷 서른다섯(윗옷, 아래옷, 신발, 
 step('icon3', 'icon', '아이콘 3: 초식 열여섯', '싸움 화면의 초식 칸에 글자만 있다. 초식마다 그림을 넣는다.', ui_items(['SK1'], 'icons'))
 step('icon4', 'icon', '아이콘 4: 초식 스물여덟', '초식 아이콘의 나머지다.', ui_items(['SK2', 'SK3'], 'icons'))
 # 사람: 일러스트가 있는 사람의 걷는 도트
-WALK = [('동료와 히로인', ['hyeok', 'c_hyegong', 'c_saira', 'c_gal', 'c_yang', 'c_gu'], 3), ('이야기에서 맞서는 사람', BOSS, 4),
+WALK_GROUPS = [('동료와 히로인', ['hyeok', 'c_hyegong', 'c_saira', 'c_gal', 'c_yang', 'c_gu'], 3), ('이야기에서 맞서는 사람', BOSS, 4),
         ('청하진과 자주 만나는 사람', ['gwak', 'baek', 'elder', 'smith', 'doc', 'boat', 'hunter', 'realtor', 'shopk', 'host', 'town', 'town2', 'kid', 'beggar', 'disc', 'flower', 'wander', 'wife', 'husband'], 4),
         ('문파 장문인과 세가 가주', ['clan_shaolin', 'clan_wudang', 'clan_hwasan', 'clan_emei', 'clan_gonryun', 'clan_gongdong', 'clan_jeomchang', 'clan_cheongseong', 'clan_jongnam', 'clan_gaebang', 'clan_jegal', 'clan_paeng', 'clan_hwangbo', 'clan_jin', 'clan_ak', 'clan_yang', 'clan_eon', 'clan_jeonjin', 'clan_mosan', 'clan_noeum', 'clan_haenam', 'clan_cheonsan', 'clan_jangbaek', 'clan_bukhae', 'clan_podalra', 'clan_pota'], 4)]
-WALKWHY = {'동료와 히로인': '함께 다니는 동료와 히로인인데 새 도트가 없어서 지금은 비슷한 다른 사람의 그림을 빌려 쓴다. 일러스트는 있다.', '이야기에서 맞서는 사람': '이야기에서 주인공과 맞서거나 운명이 갈리는 사람들이다. 일러스트는 있고 도트가 없다.', '청하진과 자주 만나는 사람': '첫 고을 청하진의 사람들과 어디서나 만나는 사람들이다. 일러스트는 있고 도트가 없다.', '문파 장문인과 세가 가주': '문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다.'}
 n = 0; WALKCODES = {}
-for grp, keys, per in WALK:
+for grp, keys, per in WALK_GROUPS:
     keys = [k for k in keys if k in DESC and k + '_n' in ART]
     for part in chunks(keys, per):
         n += 1; code = f'walk{n:02d}'; WALKCODES.setdefault(grp, []).append(code)
-        step(code, 'walk', f"사람 도트 {n}: " + ', '.join(short(k) for k in part), WALKWHY[grp] + f' ({grp})', walk_items(part))
+        step(code, 'walk', f"사람 도트 {n}: " + ', '.join(short(k) for k in part), f'{grp}의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.', walk_items(part))
 NEWK = [k for k, _, _ in _ns['NEW']]; NEWCODES = []
 for i, part in enumerate(chunks(NEWK, 3)):
     code = f'new{i + 1:02d}'; NEWCODES.append(code)
-    step(code, 'new', f"새 사람 {i + 1}: " + ', '.join(short(k) for k in part), '일러스트도 도트도 없는 사람들이다(창운문 사람, 거리의 사람, 새 이야기의 인물). 한 사람마다 일러스트를 먼저 그리고, 그 일러스트를 보고 걷는 도트를 그린다.', new_items(part))
+    step(code, 'new', f"새 사람 {i + 1}: " + ', '.join(short(k) for k in part), '창운문 사람, 거리의 사람, 새 이야기의 인물이다. 일러스트와 걷는 도트의 수령 여부를 따로 확인하고 남은 것만 그린다.', new_items(part))
 FACECODES = []
 for i, part in enumerate(chunks(IT['fan'], 6)):
     code = f'face{i + 1}'; FACECODES.append(code)
@@ -319,7 +324,15 @@ def page(s):
         o += ['## 만들 것', '']
         for i, x in enumerate(s['items']):
             o += [f"### {i + 1}. `{x['name']}` — {x['title']}" + (' — **받음**' if x['got'] else ''), '']
-            if x['got']: o += ['받아서 게임에 넣었다. 다시 만들지 않는다.', '']; continue
+            if x['got']:
+                note = '저장소에 있다. 다시 만들지 않는다.'
+                if x['name'].endswith('-walk.png'):
+                    key = x['name'][:-9]
+                    if field_sheet(key):
+                        atlas, row = WALK[key]
+                        note = f'게임용 걷기 시트 `{atlas}.webp`에 등록됨(행 번호 {row}, 0부터). 원본 PNG 수령 여부와는 별개다.'
+                o += [note, '']
+                continue
             if x['pre']: o += [x['pre'], '']
             o += ['```text', x['body'], '```', '']
     o += ['## 스스로 확인', ''] + [f'- {c}' for c in (CHECK['ill'] + CHECK['walk'] if k == 'new' else CHECK['ill'] if k == 'face' else CHECK[k])] + ['']
@@ -345,7 +358,7 @@ def index():
     o = ['# 강호행: ChatGPT에게 받을 그림과 모형 전부 (차례표)', '',
          "도트 무협 게임 '강호행'에 아직 없는 그림(사람 도트, 일러스트, 효과, 무늬와 소품, 화면 틀, 아이콘, 장면 그림)과 블렌더 모형을 **한 줄로 세운 차례표**다. 위에서부터 한 단계씩 받는다. 단계마다 문서가 하나씩 있고, 그 문서에 규칙·크기·칸 배치·파일 이름이 다 적혀 있다.", '',
          f"단계 {len(ORDER)}개, 만들 것 {tot}개 가운데 {done}개를 받았다. **지금 할 차례는 {NUM[first]}번 `{first}`**: {U('docs/gpt/' + first + '.md')}", '',
-         '2026-11-21에 처음부터 다시 썼다. 전에는 요청서가 종류마다 따로 열 군데에 흩어져 있었다(`docs/chatgpt-*.md`. 받은 기록은 거기 그대로 있다). 이 문서와 단계 문서는 `python3 tools/gpt_queue.py`가 만든다. "받음"은 저장소에 그 그림이나 모형이 들어와 있는지를 보고 스스로 적는다. 받은 단계는 지우지 않는다.', '',
+         '2026-11-21에 처음부터 다시 썼다. 전에는 요청서가 종류마다 따로 열 군데에 흩어져 있었다(`docs/chatgpt-*.md`. 받은 기록은 거기 그대로 있다). 이 문서와 단계 문서는 `python3 tools/gpt_queue.py`가 만든다. "받음"은 저장소에 그 그림이나 모형이 들어와 있는지를 보고 스스로 적는다. 사람 도트와 동작은 원본 대신 게임용 시트가 있어도 센다. 이 수치는 수령 집계이며 게임 구현률과는 다르다. 받은 단계는 지우지 않는다.', '',
          '## 주인이 하실 일', '',
          '1. ChatGPT 대화에 아래 "처음 하는 말"을 그대로 붙인다(블렌더가 연결된 대화면 모형 단계까지 한 대화에서 된다).',
          '2. ChatGPT가 한 단계를 만들어 압축 파일이나 그림을 주면, 그것을 Claude 대화에 올린다.',

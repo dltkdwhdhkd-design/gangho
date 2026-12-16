@@ -2,9 +2,9 @@
 
 단계 이름 `walk06` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-첫 고을 청하진의 사람들과 어디서나 만나는 사람들이다. 일러스트는 있고 도트가 없다. (청하진과 자주 만나는 사람)
+청하진과 자주 만나는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `gwak-walk.png` — 곽 아주머니 (객잔 주인, 숨은 호법) — 키 `gwak`
+### 1. `gwak-walk.png` — 곽 아주머니 (객잔 주인, 숨은 호법) — 키 `gwak` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/gwak_n.webp
+게임용 걷기 시트 `walk21.webp`에 등록됨(행 번호 4, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `baek-walk.png` — 백 노인 (구석방 술꾼, 정체 불명의 고수) — 키 `baek` — **받음**
 
-인물: 쉰 살 여성, 객잔 주인. 보랏빛 도는 회색 머리를 단단히 틀어 올렸고 낡은 푸른 앞치마, 한 손에 큰 국자. 호통치기 직전의 매서운 눈.
-```
+게임용 걷기 시트 `walk15.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `baek-walk.png` — 백 노인 (구석방 술꾼, 정체 불명의 고수) — 키 `baek`
+### 3. `elder-walk.png` — 촌장 어른 — 키 `elder` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/baek_n.webp
+게임용 걷기 시트 `walk20.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `smith-walk.png` — 대장장이 강씨 — 키 `smith` — **받음**
 
-인물: 일흔 넘은 깡마른 노인. 흰 수염, 낡은 짚 삿갓, 회색 도포, 허리에 술 호리병. 취한 듯 웃지만 눈만은 맑은 표정.
-```
-
-### 3. `elder-walk.png` — 촌장 어른 — 키 `elder`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/elder_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 일흔 살 남자 마을 촌장. 작은 체구, 흰 도포와 유건, 책 한 권.
-```
-
-### 4. `smith-walk.png` — 대장장이 강씨 — 키 `smith`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/smith_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰 살 남자 대장장이. 거구에 붉은 수염, 가죽 앞치마, 쇠망치.
-```
+게임용 걷기 시트 `walk25.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 37번 `walk07` 사람 도트 7: 윤 의원, 뱃사공 노씨, 사냥꾼 호씨, 복덕방 영감 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk07.md
+다음 단계: 39번 `m7` 모형 M7: 나무 (시험 삼아 한 그루) — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m7.md

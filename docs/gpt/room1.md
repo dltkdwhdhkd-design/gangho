@@ -52,7 +52,7 @@ Seamless material texture sheet in exactly the same layout, pixel size and pixel
 
 ### 4. `FL1.png` — 방 바닥 무늬 여섯 (바로 위에서, 이어 붙는 정사각형, 3열 2행) — **받음**
 
-받아서 게임에 넣었다. 다시 만들지 않는다.
+저장소에 있다. 다시 만들지 않는다.
 
 ## 스스로 확인
 

@@ -2,9 +2,9 @@
 
 단계 이름 `walk07` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-첫 고을 청하진의 사람들과 어디서나 만나는 사람들이다. 일러스트는 있고 도트가 없다. (청하진과 자주 만나는 사람)
+청하진과 자주 만나는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `doc-walk.png` — 윤 의원 — 키 `doc`
+### 1. `doc-walk.png` — 윤 의원 — 키 `doc` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/doc_n.webp
+게임용 걷기 시트 `walk20.webp`에 등록됨(행 번호 4, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `boat-walk.png` — 뱃사공 노씨 — 키 `boat` — **받음**
 
-인물: 예순 살 남자 의원, 윤설의 아버지. 인자한 얼굴, 흰 수염, 회색 도포, 약 상자.
-```
+게임용 걷기 시트 `walk15.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `boat-walk.png` — 뱃사공 노씨 — 키 `boat`
+### 3. `hunter-walk.png` — 사냥꾼 호씨 — 키 `hunter` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/boat_n.webp
+게임용 걷기 시트 `walk22.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `realtor-walk.png` — 복덕방 영감 — 키 `realtor` — **받음**
 
-인물: 예순 살 남자 뱃사공. 햇볕에 그을린 얼굴, 흰 수염, 삿갓과 낡은 삼베옷, 삿대.
-```
-
-### 3. `hunter-walk.png` — 사냥꾼 호씨 — 키 `hunter`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/hunter_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔다섯 살 남자 사냥꾼. 털가죽 조끼, 활과 화살통, 볕에 탄 얼굴.
-```
-
-### 4. `realtor-walk.png` — 복덕방 영감 — 키 `realtor`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/realtor_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 예순다섯 살 남자. 작은 갓, 집문서 두루마리, 깐깐한 표정.
-```
+게임용 걷기 시트 `walk24.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 38번 `walk08` 사람 도트 8: 만물상 주인, 객잔 주인, 마을 사람, 마을 아낙 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk08.md
+다음 단계: 39번 `m7` 모형 M7: 나무 (시험 삼아 한 그루) — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m7.md

@@ -2,9 +2,9 @@
 
 도트 무협 게임 '강호행'에 아직 없는 그림(사람 도트, 일러스트, 효과, 무늬와 소품, 화면 틀, 아이콘, 장면 그림)과 블렌더 모형을 **한 줄로 세운 차례표**다. 위에서부터 한 단계씩 받는다. 단계마다 문서가 하나씩 있고, 그 문서에 규칙·크기·칸 배치·파일 이름이 다 적혀 있다.
 
-단계 97개, 만들 것 426개 가운데 92개를 받았다. **지금 할 차례는 2번 `fx1`**: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx1.md
+단계 97개, 만들 것 426개 가운데 154개를 받았다. **지금 할 차례는 2번 `fx1`**: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx1.md
 
-2026-11-21에 처음부터 다시 썼다. 전에는 요청서가 종류마다 따로 열 군데에 흩어져 있었다(`docs/chatgpt-*.md`. 받은 기록은 거기 그대로 있다). 이 문서와 단계 문서는 `python3 tools/gpt_queue.py`가 만든다. "받음"은 저장소에 그 그림이나 모형이 들어와 있는지를 보고 스스로 적는다. 받은 단계는 지우지 않는다.
+2026-11-21에 처음부터 다시 썼다. 전에는 요청서가 종류마다 따로 열 군데에 흩어져 있었다(`docs/chatgpt-*.md`. 받은 기록은 거기 그대로 있다). 이 문서와 단계 문서는 `python3 tools/gpt_queue.py`가 만든다. "받음"은 저장소에 그 그림이나 모형이 들어와 있는지를 보고 스스로 적는다. 사람 도트와 동작은 원본 대신 게임용 시트가 있어도 센다. 이 수치는 수령 집계이며 게임 구현률과는 다르다. 받은 단계는 지우지 않는다.
 
 ## 주인이 하실 일
 
@@ -68,8 +68,8 @@ https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 | 3 | `room1` | 방의 벽: 벽 무늬, 아랫단과 들보, 나무 무늬 | 그림 장 | 4 | 일부 받음(남은 것 3) | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md |
 | 4 | `room2` | 방의 벽: 창과 문, 벽에 거는 것 | 그림 장 | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room2.md |
 | 5 | `m5` | 모형 M5: 눈에 띄는 것: 문, 정자, 탑, 석등 | 모형(블렌더) | 7 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m5.md |
-| 6 | `walk01` | 사람 도트 1: 혁련하, 혜공, 사이라 | 도트(걷기) | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk01.md |
-| 7 | `walk02` | 사람 도트 2: 갈 선생, 양춘, 구 노창 | 도트(걷기) | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk02.md |
+| 6 | `walk01` | 사람 도트 1: 혁련하, 혜공, 사이라 | 도트(걷기) | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk01.md |
+| 7 | `walk02` | 사람 도트 2: 갈 선생, 양춘, 구 노창 | 도트(걷기) | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk02.md |
 | 8 | `fx2` | 검기 2: 찌르기, 회전 베기, 날아가는 검기 | 효과 | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx2.md |
 | 9 | `room3` | 방 안 살림 1: 제단, 도자기와 화분, 불빛 | 그림 장 | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room3.md |
 | 10 | `m8` | 모형 M8: 큰 가구 3: 본전과 사당에 놓는 것 | 모형(블렌더) | 8 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m8.md |
@@ -77,9 +77,9 @@ https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 | 12 | `fx3` | 검기 3: 칼 부딪힘, 돌진 잔상, 절초 일자 검기 | 효과 | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx3.md |
 | 13 | `room4` | 방 안 살림 2: 앉는 자리, 병기, 가게 물건, 깔개 | 그림 장 | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room4.md |
 | 14 | `m9` | 모형 M9: 방 벽에 거는 것 | 모형(블렌더) | 6 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m9.md |
-| 15 | `walk03` | 사람 도트 3: 낭리비어 위충, 광사자 맹호, 패천도 사마웅, 오강 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk03.md |
-| 16 | `walk04` | 사람 도트 4: 구양철, 혈수 막고, 고진, 월천 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk04.md |
-| 17 | `walk05` | 사람 도트 5: 연경추, 남화, 만화부인 | 도트(걷기) | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk05.md |
+| 15 | `walk03` | 사람 도트 3: 낭리비어 위충, 광사자 맹호, 패천도 사마웅, 오강 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk03.md |
+| 16 | `walk04` | 사람 도트 4: 구양철, 혈수 막고, 고진, 월천 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk04.md |
+| 17 | `walk05` | 사람 도트 5: 연경추, 남화, 만화부인 | 도트(걷기) | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk05.md |
 | 18 | `fx4` | 화산 매화: 남은 넷(꽃잎, 자하 기운, 자하검기, 이름띠 그림) | 효과 | 10 | 일부 받음(남은 것 4) | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx4.md |
 | 19 | `yard1` | 문파 터: 돌계단과 난간의 겉, 돌바닥 무늬, 뜰에 놓는 것 | 그림 장 | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/yard1.md |
 | 20 | `m10` | 모형 M10: 뜰과 길가에 놓는 것 | 모형(블렌더) | 8 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m10.md |
@@ -98,14 +98,14 @@ https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 | 33 | `ui3` | 화면 틀 3: 싸움 화면 틀 | 화면 틀 | 1 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/ui3.md |
 | 34 | `roof1` | 지붕: 문파 지붕 무늬, 지붕 장식과 현판 | 그림 장 | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/roof1.md |
 | 35 | `m6` | 모형 M6: 장터와 나루 | 모형(블렌더) | 6 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m6.md |
-| 36 | `walk06` | 사람 도트 6: 곽 아주머니, 백 노인, 촌장 어른, 대장장이 강씨 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk06.md |
-| 37 | `walk07` | 사람 도트 7: 윤 의원, 뱃사공 노씨, 사냥꾼 호씨, 복덕방 영감 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk07.md |
-| 38 | `walk08` | 사람 도트 8: 만물상 주인, 객잔 주인, 마을 사람, 마을 아낙 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk08.md |
+| 36 | `walk06` | 사람 도트 6: 곽 아주머니, 백 노인, 촌장 어른, 대장장이 강씨 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk06.md |
+| 37 | `walk07` | 사람 도트 7: 윤 의원, 뱃사공 노씨, 사냥꾼 호씨, 복덕방 영감 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk07.md |
+| 38 | `walk08` | 사람 도트 8: 만물상 주인, 객잔 주인, 마을 사람, 마을 아낙 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk08.md |
 | 39 | `m7` | 모형 M7: 나무 (시험 삼아 한 그루) | 모형(블렌더) | 1 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m7.md |
 | 40 | `act4` | 동료 동작 칸 2: 혁련하, 혜공, 사이라, 갈 선생, 양춘, 구 노창 | 동작 칸 | 6 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/act4.md |
 | 41 | `icon1` | 아이콘 1: 무기 스물 | 아이콘 | 1 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/icon1.md |
-| 42 | `walk09` | 사람 도트 9: 동네 꼬마, 개방 거지, 창운문 제자, 꽃 파는 노파 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk09.md |
-| 43 | `walk10` | 사람 도트 10: 떠돌이 비무객, 순이네, 순이 아버지 | 도트(걷기) | 3 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk10.md |
+| 42 | `walk09` | 사람 도트 9: 동네 꼬마, 개방 거지, 창운문 제자, 꽃 파는 노파 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk09.md |
+| 43 | `walk10` | 사람 도트 10: 떠돌이 비무객, 순이네, 순이 아버지 | 도트(걷기) | 3 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk10.md |
 | 44 | `rock1` | 산길: 바위 무늬, 산길에 놓는 것 | 그림 장 | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/rock1.md |
 | 45 | `tree1` | 나무: 껍질과 잎 무늬, 잎 뭉치 | 그림 장 | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/tree1.md |
 | 46 | `m11` | 모형 M11: 나무 다섯 | 모형(블렌더) | 5 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m11.md |
@@ -137,13 +137,13 @@ https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 | 72 | `new16` | 새 사람 16: 순례자, 문파 전령, 입문 지망생 아이 | 일러스트와 도트 | 6 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/new16.md |
 | 73 | `new17` | 새 사람 17: 떠돌이 의원, 농부, 남궁세가 장로 남궁위 | 일러스트와 도트 | 6 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/new17.md |
 | 74 | `new18` | 새 사람 18: 제갈세가 군량관, 하북팽가 토벌대장 팽호 | 일러스트와 도트 | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/new18.md |
-| 75 | `walk11` | 사람 도트 11: 혜각 대사, 청허 도장, 매향, 정혜 사태 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk11.md |
-| 76 | `walk12` | 사람 도트 12: 설봉자, 막철심, 섭일, 진다명 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk12.md |
-| 77 | `walk13` | 사람 도트 13: 서문각, 홍두 장로, 제갈현, 팽대악 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk13.md |
-| 78 | `walk14` | 사람 도트 14: 황보웅, 진태석, 악정산, 양 태군 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk14.md |
-| 79 | `walk15` | 사람 도트 15: 언창호, 장양 진인, 허정자, 무량 법사 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk15.md |
-| 80 | `walk16` | 사람 도트 16: 임해조, 고산옥, 박무산, 설한연 | 도트(걷기) | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk16.md |
-| 81 | `walk17` | 사람 도트 17: 금강 법왕, 자운 사태 | 도트(걷기) | 2 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk17.md |
+| 75 | `walk11` | 사람 도트 11: 혜각 대사, 청허 도장, 매향, 정혜 사태 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk11.md |
+| 76 | `walk12` | 사람 도트 12: 설봉자, 막철심, 섭일, 진다명 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk12.md |
+| 77 | `walk13` | 사람 도트 13: 서문각, 홍두 장로, 제갈현, 팽대악 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk13.md |
+| 78 | `walk14` | 사람 도트 14: 황보웅, 진태석, 악정산, 양 태군 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk14.md |
+| 79 | `walk15` | 사람 도트 15: 언창호, 장양 진인, 허정자, 무량 법사 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk15.md |
+| 80 | `walk16` | 사람 도트 16: 임해조, 고산옥, 박무산, 설한연 | 도트(걷기) | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk16.md |
+| 81 | `walk17` | 사람 도트 17: 금강 법왕, 자운 사태 | 도트(걷기) | 2 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk17.md |
 | 82 | `cg01` | 장면 그림 1: 잿더미, 견대, 빈 골짜기, 청하진 | 장면 그림 | 4 | 받음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg01.md |
 | 83 | `cg02` | 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 | 장면 그림 | 4 | 일부 받음(남은 것 3) | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md |
 | 84 | `cg03` | 장면 그림 3: 장서각의 밤, 장경각, 벼랑 아래, 천하비무 결승 | 장면 그림 | 4 | 남음 | https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg03.md |

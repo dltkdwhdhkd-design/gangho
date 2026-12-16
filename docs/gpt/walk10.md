@@ -2,9 +2,9 @@
 
 단계 이름 `walk10` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-첫 고을 청하진의 사람들과 어디서나 만나는 사람들이다. 일러스트는 있고 도트가 없다. (청하진과 자주 만나는 사람)
+청하진과 자주 만나는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 3개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,35 +26,17 @@
 
 ## 만들 것
 
-### 1. `wander-walk.png` — 떠돌이 비무객 — 키 `wander`
+### 1. `wander-walk.png` — 떠돌이 비무객 — 키 `wander` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/wander_n.webp
+게임용 걷기 시트 `walk26.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `wife-walk.png` — 순이네 — 키 `wife` — **받음**
 
-인물: 서른다섯 살 남자 낭인. 삿갓, 낡은 갈색 무복, 긴 칼, 여유로운 미소.
-```
+게임용 걷기 시트 `walk26.webp`에 등록됨(행 번호 5, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `wife-walk.png` — 순이네 — 키 `wife`
+### 3. `husband-walk.png` — 순이 아버지 — 키 `husband` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/wife_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른다섯 살 여성. 머릿수건, 수수한 삼베옷, 평범한 체형, 근심 어린 표정.
-```
-
-### 3. `husband-walk.png` — 순이 아버지 — 키 `husband`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/husband_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔 살 남자 어부. 야윈 얼굴, 낡은 삼베옷, 손목의 밧줄 자국, 지친 표정.
-```
+게임용 걷기 시트 `walk22.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 

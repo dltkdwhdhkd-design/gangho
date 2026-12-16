@@ -2,7 +2,7 @@
 
 단계 이름 `new18` · 종류: 일러스트와 도트 · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-일러스트도 도트도 없는 사람들이다(창운문 사람, 거리의 사람, 새 이야기의 인물). 한 사람마다 일러스트를 먼저 그리고, 그 일러스트를 보고 걷는 도트를 그린다.
+창운문 사람, 거리의 사람, 새 이야기의 인물이다. 일러스트와 걷는 도트의 수령 여부를 따로 확인하고 남은 것만 그린다.
 
 **이 단계에서 만들 것: 4개**
 
@@ -84,4 +84,4 @@
 
 ---
 
-다음 단계: 75번 `walk11` 사람 도트 11: 혜각 대사, 청허 도장, 매향, 정혜 사태 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk11.md
+다음 단계: 83번 `cg02` 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md
