@@ -51,4 +51,4 @@
 
 ---
 
-다음 단계: 2번 `fx1` 검기 1: 초승달 베기, 맞는 번쩍, 큰 반달 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx1.md
+다음 단계: 3번 `room1` 방의 벽: 벽 무늬, 아랫단과 들보, 나무 무늬 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room1.md

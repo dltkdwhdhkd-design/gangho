@@ -1,5 +1,5 @@
 // 초식 연출: 문파·무공마다 다른 빛깔과 조각(꽃잎, 벼락, 태극, 서리 따위)을 그린다
-// 그림 파일 없이 캔버스로만 그린다. 싸움 판정은 건드리지 않는다
+// 효과 시트가 없으면 캔버스 도형으로 그린다. 싸움 판정은 건드리지 않는다
 import { rnd, lerp, clamp, VW, VH } from './core.js';
 
 // 무공 갈래(school) → 연출 꼴
@@ -113,7 +113,7 @@ export function swing(B, st, a, h, sk) {
   const [c0, c1, c2] = C(st), an = Math.atan2(a.ay, a.ax), x = a.x, y = a.y - 6, ult = sk?.ult;
   if (h.shape === 'line') P(B, { k: 'thrust', x, y, ang: an, plum: st === 'plum' && !!sk && !sk.basic && !!SHEET.hs_thrust, life: st === 'plum' && sk && !sk.basic && SHEET.hs_thrust ? .5 : .26, s: Math.min(h.len || 40, 140), w: Math.min(h.w || 10, 40) * .45, col: c0, col2: c1, add: 1 });
   else if (h.shape === 'circle') P(B, { k: 'ring', x: x + a.ax * (h.off || 0), y: a.y + a.ay * (h.off || 0), life: .3, s: 6, s2: (h.r || 30) * .95, col: c0, w: 3, add: 1, flat: 1 });
-  else P(B, { k: 'slash', x, y, ang: an, plum: st === 'plum' && !!sk && !sk.basic, r: Math.min(h.r || 30, 90) * .8, sweep: Math.min((h.a || 80) * Math.PI / 180, 2.6), life: .28, w: ult ? 7 : 4, col: c0, col2: c1, add: 1, flip: (a.swingN = (a.swingN || 0) + 1) % 2 });
+  else P(B, { k: 'slash', x, y, ang: an, big: !!ult, plum: st === 'plum' && !!sk && !sk.basic, r: Math.min(h.r || 30, 90) * .8, sweep: Math.min((h.a || 80) * Math.PI / 180, 2.6), life: .28, w: ult ? 7 : 4, col: c0, col2: c1, add: 1, flip: (a.swingN = (a.swingN || 0) + 1) % 2 });
   const R = h.shape === 'line' ? (h.len || 40) : (h.r || 30), n = ult ? 22 : 8;
   for (let i = 0; i < n; i++) {
     const d = rnd(.3, 1) * R * (h.shape === 'circle' ? 1 : .9), q = h.shape === 'circle' ? rnd(6.28) : an + rnd(-1, 1) * (h.shape === 'line' ? .12 : Math.min((h.a || 80) * Math.PI / 180, 1.3)), px = x + Math.cos(q) * d, py = y + Math.sin(q) * d * (h.shape === 'circle' ? .8 : 1);
@@ -216,7 +216,7 @@ export function draw(c, B, under, ox, oy, projs = [], raw, M) {
     const u = p.t / p.life, al = (p.a0 ?? 1) * (u < .15 ? u / .15 : 1 - Math.max(0, u - .4) / .6);
     if (al <= 0) continue; const x = p.add ? LA : LN;
     x.save(); at(x, p.x, p.y, p.flat); x.globalAlpha = clamp(al, 0, 1); if (p.add) x.globalCompositeOperation = 'lighter';
-    shape(x, p, u); x.restore(); n++;
+    shape(x, p, u, !!M); x.restore(); n++;
   }
   for (const p of projs) { LN.save(); at(LN, p.x, p.y); if (p.img === 'plum' || p.st && (p.img === 'p_energy' || p.img === 'p_bigenergy')) drawProj(LN, p, p.st || 'plum'); else raw(LN, p); LN.restore(); n++; }
   if (!n) return;
@@ -231,7 +231,7 @@ function crescent(c, r, a0, span, w, col, al) {
   for (let i = N; i >= 0; i--) { const t = i / N, a = a0 + span * t, th = w * Math.pow(Math.sin(Math.PI * t), .7) / 2 * .55; c.lineTo(Math.cos(a) * (r - th), Math.sin(a) * (r - th)); }
   c.closePath(); c.fill(); c.globalAlpha = A;
 }
-function shape(c, p, u) {
+function shape(c, p, u, hd) {
   const x = p.x, y = p.y;
   switch (p.k) {
     case 'plumSeal': {
@@ -320,7 +320,13 @@ function shape(c, p, u) {
         sheetAt(c, 'hs_slash', Math.floor(u * 6), p.r * .65, 0, p.r * 1.65 / SHEET.hs_slash.w);
         break;
       }
-      if (SHEET.sw_arc && !p.big) { sheetAt(c, 'sw_arc', Math.floor(u * 8), x, y, p.r * 2.2 / SHEET.sw_arc.w, p.ang, !!p.flip); break; }
+      const arc = p.big ? 'sw_arc_big' : 'sw_arc';
+      if (hd && SHEET[arc]) {
+        c.translate(x, y); c.rotate(p.ang);
+        if (p.flip) c.scale(1, -1);  // 휘두르는 순서만 뒤집고 진행 방향은 유지한다.
+        sheetAt(c, arc, Math.floor(u * SHEET[arc].n), 0, 0, p.r * (p.big ? 2.35 : 2.2) / SHEET[arc].w);
+        break;
+      }
       const sw = p.sweep, prog = Math.min(1, u * 2.6), r = p.r, W = p.w * 1.6 * (1 - u * .55), dir = p.flip ? -1 : 1;
       const a0 = p.ang - dir * sw / 2, span = dir * sw * prog;  // 그어진 만큼만
       c.translate(x, y);
@@ -333,7 +339,7 @@ function shape(c, p, u) {
       if (u > .3 && u < .55) { const ea = a0 + span, ex = Math.cos(ea) * r, ey = Math.sin(ea) * r, k = (1 - Math.abs(u - .42) / .13) * W * 1.4; c.fillStyle = '#ffffff'; c.fillRect(ex - k, ey - .6, k * 2, 1.2); c.fillRect(ex - .6, ey - k, 1.2, k * 2); }
       break; }
     case 'hitstar': {  // 날카로운 빛살: 긴 넷(맞은 방향으로 더 길게) + 짧은 넷
-      if (SHEET.sw_hit) { sheetAt(c, 'sw_hit', Math.floor(u * 6), x, y, p.s * 2 / SHEET.sw_hit.w); break; }
+      if (hd && SHEET.sw_hit) { sheetAt(c, 'sw_hit', Math.floor(u * 6), x, y, p.s * 2 / SHEET.sw_hit.w); break; }
       c.translate(x, y); c.rotate(p.ang); const L = p.s * (u < .35 ? u / .35 : 1) , th = Math.max(.6, 2.2 * (1 - u));
       for (let i = 0; i < 8; i++) { const long = i % 2 === 0, l = L * (long ? (i === 0 ? 1.25 : 1) : .45); c.rotate(Math.PI / 4); c.fillStyle = i % 2 ? p.col : '#ffffff'; c.beginPath(); c.moveTo(0, -th / 2); c.lineTo(l, 0); c.lineTo(0, th / 2); c.closePath(); c.fill(); }
       break; }
