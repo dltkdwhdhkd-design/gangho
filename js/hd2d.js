@@ -663,6 +663,40 @@ function piece(key, kind, x, y, z, rot = 0, sx = 1) { const g = new T.Group(), o
   o.traverse(c => { if (c.isMesh) { const M = MODELM.get(c.geometry).as(1, kind); c.userData = { M, owner: g }; c.material = M.m; c.customDepthMaterial = M.d; ms.push(c); } }); g.add(o);
   if (side && /^rw_/.test(key)) for (const c of ms) c.castShadow = false;  // 옆벽은 그림자를 드리우지 않는다. 빛이 조금 동쪽에서 와서 동쪽 벽을 따라 바닥에 긴 그늘이 졌고, 그 구석에 놓은 것(술통, 분재)이 묻혔다
   g.scale.set(sx * (side ? ZS : 1), HS * (TALL.test(key) ? WALL_K : 1), side ? 1 : ZS); g.rotation.y = rot * Math.PI / 2; g.position.set(x, z * HS, y * ZS); g.userData = { wall: true, ms }; propG.add(g); return g; }
+// 조각 파일이 준비될 때까지 기존 그림을 유지한다. 위치와 충돌은 원래 지도 기준이다.
+function landmark(map, key, x, y, stamp, scale = 1) {
+  const model = KITS.has(key) && needModel(key);
+  if (!model) return false;
+  const group = model.clone(true), ms = [];
+  group.traverse(c => {
+    if (!c.isMesh) return;
+    const M = MODELM.get(c.geometry);
+    c.material = M.m;
+    c.customDepthMaterial = M.d;
+    c.userData = { M, owner: group, shared: true };
+    ms.push(c);
+  });
+  group.userData = { key, s: stamp, ms };
+  group.scale.set(scale, scale * HS, scale * ZS);
+  group.position.set(x, hAt(map, x, y), y * ZS);
+  propG.add(group);
+  for (const [dx, dy, z] of model.userData.lamps || [])
+    LAMPX.push([x + dx * scale, y - dy * scale, z * scale]);
+  return true;
+}
+
+function placeLandmark(map, s, st, z) {
+  if (s.name === 'gate_arch' && map.court) {
+    return landmark(map, 'lm_paifang', s.x + 2 * map.k * TS, z, s);
+  }
+  const key = s.hdModel || (s.name === 'v_stonelamp' ? 'lm_lantern' : s.name === 'v_well' ? 'lm_well' : null);
+  if (!key) return false;
+  const scale = s.sc || 1;
+  const x = s.x + (st[5] + st[7] / 2) * scale;
+  const y = s.y + (st[6] + st[8] / 2) * scale;
+  return landmark(map, key, x, y, s, scale);
+}
+
 function roomKit(m) {
   const { kind, parts } = roomWalls(m);
   m.wallKind = kind;
@@ -898,6 +932,7 @@ function setMap(m) {
     o.traverse(c => { if (c.isMesh) { const M = MODELM.get(c.geometry); c.userData = { M, owner: g }; c.material = M.m; c.customDepthMaterial = M.d; } }); g.add(o);
     g.scale.set(1, HS, ZS); g.position.set(q.x || 0, 0, (q.y || 0) * ZS); g.userData = { backdrop: true }; propG.add(g);
     for (const [x, y, z] of gm.userData.lamps || []) LAMPX.push([(q.x || 0) + x, (q.y || 0) - y, z]); }
+  if (art() && m.pondPavilion) landmark(m, 'lm_pavilion', m.pondPavilion.x, m.pondPavilion.y);
   const walled = kit && roomKit(m); m.wallTop = walled ? WALL_TOP : useModels && m.room ? 47 : 0;  // 카메라가 벽 꼭대기까지 담게(placeCam)
   list.forEach(({ s, z }, k) => {
     if (s.alt && useModels) return;
@@ -913,6 +948,7 @@ function setMap(m) {
     // 크기는 1.5배(GATEK): 그림의 가로를 2D 그림 폭(34점)에 맞추면 문이 사람 키만 해서 사람이 못 지나갈 문이 된다. 1.5배면 문의 폭이 21점, 높이가 사람 키의 1.3배다
     const nm0 = s.name === 'gate' && m.id === 'guhwa' && PV.hd_gate_town ? 'hd_gate_town' : s.name, nm = art() && s.name === 'gate' && PV[nm0 + '_open'] ? nm0 + '_open' : nm0, gk0 = art() && s.name === 'gate' && previewTex(nm) ? GATEK : 1;
     const st = STAMPS[s.name], t = st && stampTex(nm); if (!t) return; const pk = art() && !s.flat && /^[vp]_/.test(s.name) ? PROPK : 1, sc = (s.sc || 1) * pk, cx = s.x + st[3] * (s.sc || 1) / 2, pv = !!previewTex(nm), w = st[3] * sc * gk0, h = pv ? w * t.image.height / t.image.width : st[4] * sc, gk = w + 'x' + h;
+    if (art() && !m.room && !m.stage && !s.flat && placeLandmark(m, s, st, z)) return;
     const profile=art()&&architectureOf(m,s,TS);
     if(profile){
       const library=needModel('regional_'+profile.style);

@@ -673,7 +673,7 @@ def done(pack=None):
 | 2 | **M2** 큰 가구 1: 탁자와 앉는 것 | `gangho_m2.py` | `fn_table`, `fn_altar`, `fn_counter`, `fn_teatable`, `fn_chair`, `fn_stool`, `fn_bench`, `fn_bed` | 받음(2026-11-20). 게임에 넣었다 |
 | 3 | **M3** 큰 가구 2: 세워 두는 것 | `gangho_m3.py` | `fn_bookcase`, `fn_drawers`, `fn_shelf`, `fn_screen`, `fn_rack`, `fn_chest`, `fn_dummy`, `fn_drum`, `fn_stove` | 받음(2026-11-20). 게임에 넣었다 |
 | 4 | **M4** 돌계단, 난간, 축대 | `gangho_m4.py` | `st_stair`, `st_cheek`, `st_rail`, `st_railpost`, `st_wall`, `st_cap` | 받음(2026-11-20). 게임에 넣었다 |
-| 5 | **M5** 눈에 띄는 것: 문, 정자, 탑, 석등 | `gangho_m5.py` | `lm_paifang`, `lm_pavilion`, `lm_pagoda`, `lm_stele`, `lm_lantern`, `lm_censer`, `lm_well` |  |
+| 5 | **M5** 눈에 띄는 것: 문, 정자, 탑, 석등 | `gangho_m5.py` | `lm_paifang`, `lm_pavilion`, `lm_pagoda`, `lm_stele`, `lm_lantern`, `lm_censer`, `lm_well` | 받음(2026-12-17). 게임에 넣었다 |
 | 6 | **M6** 장터와 나루 | `gangho_m6.py` | `mk_stall`, `mk_cart`, `mk_boat`, `mk_junk`, `mk_crates`, `mk_barrels` |  |
 | 7 | **M7** 나무 (시험 삼아 한 그루) | `gangho_m7.py` | `tr_pine` |  |
 | 8 | **M8** 큰 가구 3: 본전과 사당에 놓는 것 | `gangho_m8.py` | `fn_dais`, `fn_statue`, `fn_lamp`, `fn_candle`, `fn_vase`, `fn_cushion`, `fn_incense`, `fn_offering` |  |

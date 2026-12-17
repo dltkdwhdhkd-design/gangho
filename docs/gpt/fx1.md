@@ -53,4 +53,4 @@
 
 ---
 
-다음 단계: 5번 `m5` 모형 M5: 눈에 띄는 것: 문, 정자, 탑, 석등 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m5.md
+다음 단계: 8번 `fx2` 검기 2: 찌르기, 회전 베기, 날아가는 검기 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx2.md
