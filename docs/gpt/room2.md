@@ -2,9 +2,9 @@
 
 단계 이름 `room2` · 종류: 그림 장 · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-벽에 박는 창과 문, 뒷벽에 거는 문양판·현판·족자·검이다. 지금 창은 한 가지뿐이고 벽에 건 것이 거의 없다.
+IN8 여섯 칸은 창과 문, IN1 여섯 칸은 방 종류에 맞춰 거는 장식이다. 창호지의 빛은 시간에 따라 변한다.
 
-**이 단계에서 만들 것: 2개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,21 +26,13 @@
 
 ## 만들 것
 
-### 1. `IN8.png` — 창과 문 여섯 (정면, 벽에 붙는 무늬, 3열 2행)
+### 1. `IN8.png` — 창과 문 여섯 (정면, 벽에 붙는 무늬, 3열 2행) — **받음**
 
-블렌더로 세운 벽에 그대로 박는다. 창은 세로로 긴 네모(가로 2 : 세로 3쯤. 폭이 사람 키의 0.7, 높이가 1.05)이고 종이 뒤에서 빛이 비친다. 밤에는 게임이 이 창을 더 밝힌다.
+저장소에 있다. 다시 만들지 않는다.
 
-```text
-Sprite sheet for a pixel-art wuxia RPG, 3 columns x 2 rows, exactly the pixel size, outline and palette of the temple wall sheets in the reference image, solid flat pure blue #0000FF background, wide gaps, nothing touching. Windows and doors of a Ming-dynasty building, front orthographic view, no perspective, each with warm light glowing through pale paper: 1) a tall rectangular lattice window, about 2 wide to 3 tall, with a simple square grid, 2) the same tall window with a bamboo blind rolled halfway down over its upper half, 3) a round moon window with a cracked-ice lattice, 4) a pair of tall door panels with flower-pattern lattice on the upper half, 5) a wide window made of four narrow lattice panels, 6) a small high paper window propped open with a stick. Dark red-brown wooden frames. Crisp chunky pixels, no anti-aliasing, no text.
-```
+### 2. `IN1.png` — 벽 장식 여섯 (정면, 3열 2행) — **받음**
 
-### 2. `IN1.png` — 벽 장식 여섯 (정면, 3열 2행)
-
-방 뒷벽에 거는 것. 블렌더로 세운 벽에 붙인다. 글자는 넣지 않는다(둥근 문양판의 '武' 같은 글자는 게임이 문파마다 다르게 얹는다).
-
-```text
-Sprite sheet for a pixel-art wuxia RPG, 3 columns x 2 rows, exactly the pixel size, outline and palette of the reference image, solid flat pure blue #0000FF background, wide gaps, nothing touching. Wall-mounted decorations of a Ming-dynasty martial arts hall, front orthographic view, no perspective, no writing anywhere: 1) a large round wall disc: a pale paper circle inside a dark carved wooden ring frame, the circle left empty, 2) a long horizontal wooden plaque board with a carved gold-trim frame, the board left empty, 3) a hanging scroll with an ink landscape painting (mountains and a pine), 4) a hanging scroll with only a few abstract ink brush strokes (not readable characters), 5) a pair of tall narrow hanging couplet boards, dark wood, left empty, 6) a straight sword in a scabbard hung diagonally on two wall hooks with a red tassel. Crisp chunky pixels, no anti-aliasing, no text.
-```
+저장소에 있다. 다시 만들지 않는다.
 
 ## 스스로 확인
 
@@ -57,4 +49,4 @@ Sprite sheet for a pixel-art wuxia RPG, 3 columns x 2 rows, exactly the pixel si
 
 ---
 
-다음 단계: 5번 `m5` 모형 M5: 눈에 띄는 것: 문, 정자, 탑, 석등 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/m5.md
+다음 단계: 9번 `room3` 방 안 살림 1: 제단, 도자기와 화분, 불빛 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room3.md

@@ -2,9 +2,9 @@
 
 단계 이름 `walk02` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-함께 다니는 동료와 히로인인데 새 도트가 없어서 지금은 비슷한 다른 사람의 그림을 빌려 쓴다. 일러스트는 있다. (동료와 히로인)
+동료와 히로인의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 3개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,35 +26,17 @@
 
 ## 만들 것
 
-### 1. `c_gal-walk.png` — 갈 선생 (돌팔이 의원) — 키 `c_gal`
+### 1. `c_gal-walk.png` — 갈 선생 (돌팔이 의원) — 키 `c_gal` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/c_gal_n.webp
+게임용 걷기 시트 `walk15.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `c_yang-walk.png` — 양춘 (좀도둑) — 키 `c_yang` — **받음**
 
-인물: 예순 살 남자. 약 냄새 밴 누런 도포, 약상자, 듬성한 수염, 자신만만하지만 어딘가 믿음이 안 가는 표정.
-```
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `c_yang-walk.png` — 양춘 (좀도둑) — 키 `c_yang`
+### 3. `c_gu-walk.png` — 구 노창 (은퇴한 창수) — 키 `c_gu` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/c_yang_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른두 살 남자. 작고 마른 몸, 해진 갈색 옷, 눈치 빠른 쥐눈, 소매에서 살짝 보이는 남의 돈주머니, 비굴한 웃음.
-```
-
-### 3. `c_gu-walk.png` — 구 노창 (은퇴한 창수) — 키 `c_gu`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/c_gu_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 예순다섯 살 남자. 낡은 군복을 고쳐 입은 무복, 흰 수염, 굽은 허리를 세운 채 긴 창을 짚고 있음, 흉터 많은 얼굴, 온화한 눈.
-```
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -71,4 +53,4 @@
 
 ---
 
-다음 단계: 8번 `fx2` 검기 2: 찌르기, 회전 베기, 날아가는 검기 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx2.md
+다음 단계: 9번 `room3` 방 안 살림 1: 제단, 도자기와 화분, 불빛 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room3.md

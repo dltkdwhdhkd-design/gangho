@@ -2,9 +2,9 @@
 
 단계 이름 `walk04` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-이야기에서 주인공과 맞서거나 운명이 갈리는 사람들이다. 일러스트는 있고 도트가 없다. (이야기에서 맞서는 사람)
+이야기에서 맞서는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `guyang-walk.png` — 구양철 (녹림 총채주) — 키 `guyang`
+### 1. `guyang-walk.png` — 구양철 (녹림 총채주) — 키 `guyang` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/guyang_n.webp
+게임용 걷기 시트 `walk21.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `makgo-walk.png` — 혈수 막고 (혈의방주) — 키 `makgo` — **받음**
 
-인물: 쉰 살 남자. 곰 가죽 망토, 큰 체격, 양날 도끼, 산사람의 거친 얼굴.
-```
+게임용 걷기 시트 `walk23.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `makgo-walk.png` — 혈수 막고 (혈의방주) — 키 `makgo`
+### 3. `go-walk.png` — 고진 — 키 `go` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/makgo_n.webp
+게임용 걷기 시트 `walk21.webp`에 등록됨(행 번호 2, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `cheon-walk.png` — 월천 (여우 가면의 맨얼굴) — 키 `cheon` — **받음**
 
-인물: 마흔 살 남자 살수. 마른 체격, 붉은 장갑, 눈 밑 그늘, 표정 없음.
-```
-
-### 3. `go-walk.png` — 고진 — 키 `go`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/go_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른 살 남자 창운문 대사형. 곧은 자세, 흰 바탕에 푸른 띠의 문파 무복, 엄격한 표정.
-```
-
-### 4. `cheon-walk.png` — 월천 (여우 가면의 맨얼굴) — 키 `cheon`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/cheon_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 스물다섯 살 남자. 주인공과 어딘가 닮은 창백한 얼굴, 짙은 남색 옷, 깨끗이 묶은 머리, 슬픈 눈.
-```
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 4, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 17번 `walk05` 사람 도트 5: 연경추, 남화, 만화부인 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk05.md
+다음 단계: 18번 `fx4` 화산 매화: 남은 넷(꽃잎, 자하 기운, 자하검기, 이름띠 그림) — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx4.md

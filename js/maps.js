@@ -52,6 +52,7 @@ class MapDef {
     if (this.room && this.id !== 'myhouse' && !o.sc && !o.flat && ROOM_SC < 1) { sc = ROOM_SC; px += s[3] * (1 - sc) / 2; py += s[4] * (1 - sc); }
     this.stamps.push({ name, x: px, y: py, base: py + s[4] * sc - (o.lift || 0), flat: o.flat, ...(sc !== 1 ? { sc, w: s[3] * sc } : {}), ...(o.isoAs ? { isoAs: o.isoAs } : {}), ...(o.grand ? { grand: o.grand } : {}) });  // grand: 문파·세가 전각(새 화면에서 크고 문파답게 짓는다)
     if (o.homeRoom) this.stamps.at(-1).homeRoom = o.homeRoom;
+    if (o.hdModel) this.stamps.at(-1).hdModel = o.hdModel;
     if (s.length > 5 && !o.nosolid) { const sol = { x: px + s[5] * sc, y: py + s[6] * sc, w: s[7] * sc, h: s[8] * sc }; this.solids.push(sol); Object.defineProperty(this.stamps.at(-1), 'sol', { value: sol }); }
     return this;
   }
@@ -382,7 +383,7 @@ export function buildMaps() {
   m.house('hall', 19, 0, 'hall_in', 8, 11, 1).put('lodge', 13, 15).put('lodge', 29, 15);
   m.house('wood_b', 3, 15, 'library', 7, 9, 1).road(5, 18, 5, 19, 2).road(5, 19, 10, 19, 2).fill(10, 19, 1, 2, 3);
   m.solids = m.solids.filter(s => !(s.x === 10 * TS && s.y >= 19 * TS && s.y <= 20 * TS + 8)); m.stamps = m.stamps.filter(s => !(s.name === 'wall_h' && s.x === 10 * TS && (s.y === 19 * TS || s.y === 20 * TS)));
-  m.flag('cloudmt', 20.6, 13.75, true).flag('cloudmt', 25.4, 13.75).put('statue', 15, 21).put('statue', 28, 21);
+  m.flag('cloudmt', 20.6, 13.75, true).flag('cloudmt', 25.4, 13.75).put('statue', 15, 21, { hdModel: 'lm_censer' }).put('statue', 28, 21, { hdModel: 'lm_censer' });
   m.put('plum_w', 38, 6).put('plum_w', 4, 5).put('plum', 40, 24).put('plum', 6, 28).put('plum_w', 34, 30);
   m.border(['grove_pine', 'tree_pine', 'tree_big'], [[21, 34, 4, 5]], 3);
   m.scatter(['fern1', 'fern2', 'bush2', 'bush4', 'flower4'], 40, 11);
@@ -406,6 +407,7 @@ export function buildMaps() {
   m.put('banner1', 19, 9, { nosolid: true }).put('banner2', 22, 9, { nosolid: true }).put('banner3', 27, 9, { nosolid: true }).put('banner1', 30, 9, { nosolid: true }).put('banner4', 12.1, 7.3, { nosolid: true }).put('hall', 21.5, 0, { dy: 8 });
   m.put('plum', 5, 14).put('plum_o', 4, 26).put('plum_o', 44, 5).put('statue', 19, 18).put('statue', 29, 18);
   m.fill(38, 25, 6, 5, 2).label(41, 24.4, '연못');
+  m.pondPavilion = { x: 41 * TS, y: 27.5 * TS };
   m.put('jar', 15, 11).put('pot', 34, 11).put('pot', 35, 11);
   m.exit(23, 35, 4, 1, 'pass', 37.5, 18.5, 2, { when: 'never', lock: '산길은 끊겼다. 돌아가려면 남문 나루의 뱃사공을 찾자.' });
   m.solids = m.solids.filter(s => !((s.x === 47 * TS || s.x === 2 * TS) && s.y >= 18 * TS && s.y <= 20 * TS + 8));
@@ -434,7 +436,7 @@ export function buildMaps() {
   // 소림사: 숭산의 절
   m = M('shaolin', 40, 30, { name: '소림사', bgm: 'temple', biome: 'grass', arena: 'court', ambient: 'leaf' });
   m.fill(14, 8, 12, 14, 3).road(19, 22, 19, 29, 2).road(5, 15, 14, 15, 2).road(26, 15, 34, 15, 2);
-  m.put('hall', 17, 0, { grand: 'shaolin_main' }).label(19, -.2 + 1, '대웅전').put('statue', 15, 9).put('statue', 23, 9).put('gate', 18.94, 21, { nosolid: true });  // 길(19~21칸)의 가운데
+  m.put('hall', 17, 0, { grand: 'shaolin_main' }).label(19, -.2 + 1, '대웅전').put('statue', 15, 9, { hdModel: 'lm_pagoda' }).put('statue', 23, 9, { hdModel: 'lm_pagoda' }).put('gate', 18.94, 21, { nosolid: true });  // 길(19~21칸)의 가운데
   m.house('wood_b', 3, 12, 'sutra', 7, 9, 1).label(5, 11.6, '장경각').put('lodge', 32, 9, { grand: 'shaolin' }).label(34, 8.6, '나한당');
   m.put('tree_big', 10, 6).put('tree_pine', 28, 5).put('tree_round', 6, 22).put('tree_big', 31, 23).put('tree_pine', 12, 25).put('plum_g', 26, 25);
   m.border(['grove_pine', 'tree_big', 'grove_green'], [[18, 28, 4, 3]], 3);
@@ -520,7 +522,7 @@ export function buildMaps() {
   m.fill(14, 3, 16, 8, 3);
   m.border(['grove_dead', 'tree_dead', 'rocks'], [[20, 37, 5, 4]], 4);
   for (const [x, y] of [[13, 24], [17, 26], [27, 24], [30, 27], [12, 16], [30, 15], [4, 12], [38, 12], [14, 34], [29, 34]]) m.put(pick2(['tree_dead', 'stump', 'boulder', 'grove_dead'], x * y), x, y);
-  m.row('tablet', 15, 11, 3, 2).row('tablet', 24, 11, 3, 2).put('statue_big', 20, 1).put('statue', 15, 4).put('statue', 27, 4);
+  m.row('tablet', 15, 11, 3, 2, { hdModel: 'lm_stele' }).row('tablet', 24, 11, 3, 2, { hdModel: 'lm_stele' }).put('statue_big', 20, 1).put('statue', 15, 4).put('statue', 27, 4);
   m.scatter(['fern2', 'bush2'], 24, 9);
   m.exit(20, 39, 4, 1, 'guhwa', 24, 30, 1, { when: 'never', lock: '돌아갈 길은 끊겼다.' });
   // 제8부: 비단길, 사주성, 설산, 천산 입구

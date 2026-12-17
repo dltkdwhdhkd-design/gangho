@@ -2,9 +2,9 @@
 
 단계 이름 `walk12` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다. (문파 장문인과 세가 가주)
+문파 장문인과 세가 가주의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `clan_gonryun-walk.png` — 설봉자 (곤륜파) — 키 `clan_gonryun`
+### 1. `clan_gonryun-walk.png` — 설봉자 (곤륜파) — 키 `clan_gonryun` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_gonryun_n.webp
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `clan_gongdong-walk.png` — 막철심 (공동파) — 키 `clan_gongdong` — **받음**
 
-인물: 쉰 살 남자 검객. 흰 털 장포, 설산 사람의 그을린 얼굴.
-```
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `clan_gongdong-walk.png` — 막철심 (공동파) — 키 `clan_gongdong`
+### 3. `clan_jeomchang-walk.png` — 섭일 (점창파) — 키 `clan_jeomchang` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_gongdong_n.webp
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 5, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `clan_cheongseong-walk.png` — 진다명 (청성파) — 키 `clan_cheongseong` — **받음**
 
-인물: 마흔 살 남자 권사. 맨 팔뚝의 쇠 같은 근육, 갈색 무복.
-```
-
-### 3. `clan_jeomchang-walk.png` — 섭일 (점창파) — 키 `clan_jeomchang`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_jeomchang_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 서른 살 남자 쾌검객. 말없는 눈, 검은 삿갓, 짧은 검.
-```
-
-### 4. `clan_cheongseong-walk.png` — 진다명 (청성파) — 키 `clan_cheongseong`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_cheongseong_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 마흔 살 남자 도가 검객. 초록 도포, 찻주전자와 검.
-```
+게임용 걷기 시트 `walk17.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 77번 `walk13` 사람 도트 13: 서문각, 홍두 장로, 제갈현, 팽대악 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk13.md
+다음 단계: 83번 `cg02` 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md

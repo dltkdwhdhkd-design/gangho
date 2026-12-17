@@ -1,3 +1,4 @@
+import { WALL_ART, hangPanel } from './hd2d/wall-art.js';
 import { ferryRain } from './cheongha-scenery.js';
 import { makeDiscoveries } from './hd2d/discoveries.js';
 // 새 화면(HD-2D 시제품): 필드를 WebGL로 비춘다.
@@ -242,7 +243,7 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 // 새 그림 맛보기(tools/hd2d_preview.py가 만든 것): 받은 집 그림과 윤설 걷기. 0단계에서 크기와 결만 보려고 잠깐 씌운다
 // 새 인물 그림(Higgsfield HN*, 게임 시트 꼴 56점 칸)이 있는 사람 종류
 const NEWNPC = { 'chars/Villager': ['n_town', 'n_villager'], 'chars/Villager2': ['n_town'], 'chars/Villager3': ['n_town'], 'chars/Woman': ['n_town2', 'n_woman'], 'chars/Boy': ['n_kid'], 'chars/OldMan': ['n_oldman'], 'chars/OldWoman': ['n_oldwoman'], 'chars/Monk': ['n_monk'], 'chars/Gisaeng': ['n_gisaeng1'], 'chars/Gisaeng2': ['n_gisaeng2'], 'chars/Gisaeng3': ['n_gisaeng3'], 'chars/Pimp': ['n_pimp'] };  // 옛 도트 이름 → 새 사람 시트(앞의 것이 있으면 그것). 대화 그림과 맞춘 시트(n_town 따위)가 먼저
-const PV = {}, PEOPLE = new Set(), PVN = [ 'hut_o', 'hut_b', 'hut_o2', 'straw', 'mud', 'clay', 'me', 'yun', 'w_front', 'w_side', 'g_grass', 'g_road', 'g_yard', 'g_cobble', 'g_sand', 'g_snow', 'r_orange', 'r_dark', 'r_thatch', 'r_plank', 'r_mud', 'r_snow', 'e_orange', 'e_dark', 'e_thatch', 'e_plank', 'e_ridge', 'e_bracket', 'w1_front', 'w2_front', 'w3_front', 'w1_side', 'w2_side', 'w3_side', 'w4_front', 'w5_front', 'w6_front', 'w4_side', 'w5_side', 'w6_side', 'k_fence', 'k_palisade', 'k_stone', 'hd_wall_tile', 'hd_wall_stone', 'hd_wall_rampart', 'hd_fence_stake', 'hd_fence_bamboo', 'hd_fence_wattle', 'gate', 'gate_arch', 'hd_gate_town', 'gate_open', 'hd_gate_town_open', 'cl_rock', 'cl_step', 'g_plank', 'wt_river', 'wt_pond', 'wt_rapid', ...PALTEX.filter(n => n.startsWith('pm_')), ...FLOORS];  // pm_*: 블렌더 조각에 입히는 무늬(js/hd2d/palette.js)
+const PV = {}, PEOPLE = new Set(), PVN = [ 'hut_o', 'hut_b', 'hut_o2', 'straw', 'mud', 'clay', 'me', 'yun', 'w_front', 'w_side', 'g_grass', 'g_road', 'g_yard', 'g_cobble', 'g_sand', 'g_snow', 'r_orange', 'r_dark', 'r_thatch', 'r_plank', 'r_mud', 'r_snow', 'e_orange', 'e_dark', 'e_thatch', 'e_plank', 'e_ridge', 'e_bracket', 'w1_front', 'w2_front', 'w3_front', 'w1_side', 'w2_side', 'w3_side', 'w4_front', 'w5_front', 'w6_front', 'w4_side', 'w5_side', 'w6_side', 'k_fence', 'k_palisade', 'k_stone', 'hd_wall_tile', 'hd_wall_stone', 'hd_wall_rampart', 'hd_fence_stake', 'hd_fence_bamboo', 'hd_fence_wattle', 'gate', 'gate_arch', 'hd_gate_town', 'gate_open', 'hd_gate_town_open', 'cl_rock', 'cl_step', 'g_plank', 'wt_river', 'wt_pond', 'wt_rapid', ...PALTEX.filter(n => n.startsWith('pm_')), ...FLOORS, ...WALL_ART];  // pm_*: 블렌더 조각에 입히는 무늬(js/hd2d/palette.js)
 const DOT = 48 / 15;  // 도트 밀도: 평면도 한 점에 도트 3.2점(새 인물 그림 기준). 새 땅과 지붕과 벽도 이 굵기로 깐다
 const SIDE_RECT = .314;  // HW0 옆벽 그림에서 네모 벽이 시작하는 높이(위에서부터). 그 위는 세모 박공
 let pvP = null;
@@ -264,7 +265,7 @@ async function loadModel(n) { try { if (!GLL) { const [{ GLTFLoader }, { Meshopt
     const glow = /^(win|lantern)/.test(nm), furn = /^fn_/.test(n);
     // sh: 낮은 땅(골짜기)에 선 절벽 조각은 그 땅만큼 어둡게(terrain의 lowShade와 같은 값). kind: 바위 빛깔을 지도에 맞춰 바꿀 때(모래땅의 바위는 갈색), 방 벽 조각은 벽 종류(palette.js WALLS)
     const mkm = (sh = 1, kind) => { if (top) { const m = topMat(vc); m.color.setScalar(sh); return m; }
-      if (pal) { const pt = pal.rock ? rockTex(ROCKT_OK(kind) || pal.rock) : previewTex(fieldKitTexture((wl && WKIND[kind]?.[nm]) || pal.t, wl || furn)), m = pt ? palMat(pt, pal.lie) : new T.MeshLambertMaterial({ color: sm.color }); if (sh !== 1) m.color.multiplyScalar(sh); if (furn) m.color.multiplyScalar(FURNK); return m; }
+      if (pal) { const pt = pal.rock ? rockTex(ROCKT_OK(kind) || pal.rock) : previewTex(fieldKitTexture((wl && WKIND[kind]?.[nm]) || pal.t, furn || nm === 'wl_roof')), m = pt ? palMat(pt, pal.lie) : new T.MeshLambertMaterial({ color: sm.color }); if (sh !== 1) m.color.multiplyScalar(sh); if (furn) m.color.multiplyScalar(FURNK); return m; }
       const tt = rk && kind ? rockTex(kind) : t, m = new T.MeshLambertMaterial({ map: tt || null, color: tt ? 0xffffff : rk ? 0x8a8478 : sm.color, vertexColors: vc }); if (glow) { m.emissive = new T.Color(nm === 'win' ? 0xffb050 : nm === 'win_paper' ? 0xffe6b8 : 0xff6a30); if (tt) m.emissiveMap = tt; m.emissiveIntensity = 0; m.userData.paper = nm === 'win_paper'; GLOW.push(m); }
       // 바위: 그늘진 면이 까맣게 죽지 않게 제 빛깔을 조금 낸다(모난 면마다 밝기가 크게 달라 얼룩져 보였다)
       if(n==='interior_joinery')m.color.multiplyScalar(1.38);
@@ -662,16 +663,74 @@ function piece(key, kind, x, y, z, rot = 0, sx = 1) { const g = new T.Group(), o
   o.traverse(c => { if (c.isMesh) { const M = MODELM.get(c.geometry).as(1, kind); c.userData = { M, owner: g }; c.material = M.m; c.customDepthMaterial = M.d; ms.push(c); } }); g.add(o);
   if (side && /^rw_/.test(key)) for (const c of ms) c.castShadow = false;  // 옆벽은 그림자를 드리우지 않는다. 빛이 조금 동쪽에서 와서 동쪽 벽을 따라 바닥에 긴 그늘이 졌고, 그 구석에 놓은 것(술통, 분재)이 묻혔다
   g.scale.set(sx * (side ? ZS : 1), HS * (TALL.test(key) ? WALL_K : 1), side ? 1 : ZS); g.rotation.y = rot * Math.PI / 2; g.position.set(x, z * HS, y * ZS); g.userData = { wall: true, ms }; propG.add(g); return g; }
-function roomKit(m) { const { kind, parts } = roomWalls(m); m.wallKind = kind; if (!parts.filter(q=>q.key!=='silk').map(q => needModel(q.key)).every(Boolean)) return false;
-  for (const q of parts) { if(q.key==='silk'){mountSilk(T,propG,m,q.x,q.y,q.z,HS,ZS,PV['field_interior-joinery']);continue;} piece(q.key, kind, q.x, q.y, q.z, q.rot, q.sx); if (q.key === 'rw_emblem') glyph(emblemOf(m), q.x, q.y + 1, q.z + 15); } return true; }
+// 조각 파일이 준비될 때까지 기존 그림을 유지한다. 위치와 충돌은 원래 지도 기준이다.
+function landmark(map, key, x, y, stamp, scale = 1) {
+  const model = KITS.has(key) && needModel(key);
+  if (!model) return false;
+  const group = model.clone(true), ms = [];
+  group.traverse(c => {
+    if (!c.isMesh) return;
+    const M = MODELM.get(c.geometry);
+    c.material = M.m;
+    c.customDepthMaterial = M.d;
+    c.userData = { M, owner: group, shared: true };
+    ms.push(c);
+  });
+  group.userData = { key, s: stamp, ms };
+  group.scale.set(scale, scale * HS, scale * ZS);
+  group.position.set(x, hAt(map, x, y), y * ZS);
+  propG.add(group);
+  for (const [dx, dy, z] of model.userData.lamps || [])
+    LAMPX.push([x + dx * scale, y - dy * scale, z * scale]);
+  return true;
+}
+
+function placeLandmark(map, s, st, z) {
+  if (s.name === 'gate_arch' && map.court) {
+    return landmark(map, 'lm_paifang', s.x + 2 * map.k * TS, z, s);
+  }
+  const key = s.hdModel || (s.name === 'v_stonelamp' ? 'lm_lantern' : s.name === 'v_well' ? 'lm_well' : null);
+  if (!key) return false;
+  const scale = s.sc || 1;
+  const x = s.x + (st[5] + st[7] / 2) * scale;
+  const y = s.y + (st[6] + st[8] / 2) * scale;
+  return landmark(map, key, x, y, s, scale);
+}
+
+function roomKit(m) {
+  const { kind, parts } = roomWalls(m);
+  m.wallKind = kind;
+  const needed = parts.filter(q => q.key && q.key !== 'silk' && !(q.panel && PV['in_' + q.panel]));
+  if (!needed.map(q => needModel(q.key)).every(Boolean)) return false;
+  for (const q of parts) {
+    if (q.panel && hangPanel(T, propG, q, previewTex, GLOW, HS, ZS)) {
+      if (q.panel === 'plaque' && m.name) {
+        const label = m.name.replace(/\s/g, '').slice(0, 6);
+        const step = Math.min(4.4, q.width * .76 / label.length);
+        [...label].forEach((ch, i) => glyph(ch, q.x + (i - (label.length - 1) / 2) * step,
+          q.y + 1, q.z + q.width * 15 / 96, step, '#ffdf83'));
+      }
+      if (q.panel === 'disc') glyph(emblemOf(m), q.x, q.y + 1, q.z + q.width / 2);
+      continue;
+    }
+    if (!q.key) continue;
+    if (q.key === 'silk') {
+      mountSilk(T, propG, m, q.x, q.y, q.z, HS, ZS, PV['field_interior-joinery']);
+      continue;
+    }
+    piece(q.key, kind, q.x, q.y, q.z, q.rot, q.sx);
+    if (q.key === 'rw_emblem') glyph(emblemOf(m), q.x, q.y + 1, q.z + 15);
+  }
+  return true;
+}
 // 문양판의 글자: 글꼴로 한 글자를 작게 찍어 도트로 굳힌다(반투명을 없앤다). 그 글자가 글꼴에 없으면(네모로 찍히면) 얹지 않는다
 const GLY = {};
 function glyphTex(ch) { if (ch in GLY) return GLY[ch]; const N = 30, draw = t => { const c = mk(N, N), x = c.getContext('2d', { willReadFrequently: true }); x.font = `bold 25px Gungsuh, Batang, "Noto Serif CJK KR", "Noto Serif KR", "Source Han Serif K", "Nanum Myeongjo", serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#241a12'; x.fillText(t, N / 2, N / 2 + 1); return [c, x]; };
   const [c, x] = draw(ch), d = x.getImageData(0, 0, N, N), miss = draw('\uFFFE')[1].getImageData(0, 0, N, N).data; let same = true, ink = 0;
   for (let i = 3; i < d.data.length; i += 4) { if (d.data[i] !== miss[i]) same = false; const on = d.data[i] > 110; d.data[i] = on ? 255 : 0; if (on) ink++; }
   if (same || ink < 20) return GLY[ch] = null; x.putImageData(d, 0, 0); return GLY[ch] = texFrom(c, { mips: false }); }
-function glyph(ch, x, y, zc) { const t = ch && glyphTex(ch); if (!t) return; const q = new T.Mesh(new T.PlaneGeometry(17, 17), sharpen(new T.MeshLambertMaterial({ map: t, alphaTest: .5 })));
-  q.scale.y = HS; q.position.set(x, zc * HS, y * ZS); q.userData = { flat: true }; propG.add(q); }
+function glyph(ch, x, y, zc, size = 17, gold = null) { const t = ch && glyphTex(ch); if (!t) return; const q = new T.Mesh(new T.PlaneGeometry(size, size), sharpen(new T.MeshLambertMaterial({ map: t, alphaTest: .5, emissive: gold || 0 })));
+  q.scale.y = HS; q.position.set(x, zc * HS, y * ZS); q.userData = { flat: true, disposePaint: true }; propG.add(q); }
 // 가구 조각을 소품 그림의 자리에 세운다. 자리는 그림의 막힘 상자(2D에서 사람이 못 지나가는 네모) 가운데. 크기는 사람과 같은 배율(방 안 PSC)로 키운 다음,
 // 가로를 막힘 폭에 맞춘다: 조금 다르면 가로만 늘이거나 줄이고(무늬는 자리로 입히니 늘어나지 않는다), 그림이 한참 좁으면 통째로 줄이고, 한참 넓으면(긴 걸상) 여러 개를 이어 놓는다.
 // keep인 것(의자, 걸상, 차 탁자)은 제 모양대로 세운다. top: 세운 조각의 윗면 높이(그 위에 얹는 것이 설 높이)
@@ -873,6 +932,7 @@ function setMap(m) {
     o.traverse(c => { if (c.isMesh) { const M = MODELM.get(c.geometry); c.userData = { M, owner: g }; c.material = M.m; c.customDepthMaterial = M.d; } }); g.add(o);
     g.scale.set(1, HS, ZS); g.position.set(q.x || 0, 0, (q.y || 0) * ZS); g.userData = { backdrop: true }; propG.add(g);
     for (const [x, y, z] of gm.userData.lamps || []) LAMPX.push([(q.x || 0) + x, (q.y || 0) - y, z]); }
+  if (art() && m.pondPavilion) landmark(m, 'lm_pavilion', m.pondPavilion.x, m.pondPavilion.y);
   const walled = kit && roomKit(m); m.wallTop = walled ? WALL_TOP : useModels && m.room ? 47 : 0;  // 카메라가 벽 꼭대기까지 담게(placeCam)
   list.forEach(({ s, z }, k) => {
     if (s.alt && useModels) return;
@@ -888,6 +948,7 @@ function setMap(m) {
     // 크기는 1.5배(GATEK): 그림의 가로를 2D 그림 폭(34점)에 맞추면 문이 사람 키만 해서 사람이 못 지나갈 문이 된다. 1.5배면 문의 폭이 21점, 높이가 사람 키의 1.3배다
     const nm0 = s.name === 'gate' && m.id === 'guhwa' && PV.hd_gate_town ? 'hd_gate_town' : s.name, nm = art() && s.name === 'gate' && PV[nm0 + '_open'] ? nm0 + '_open' : nm0, gk0 = art() && s.name === 'gate' && previewTex(nm) ? GATEK : 1;
     const st = STAMPS[s.name], t = st && stampTex(nm); if (!t) return; const pk = art() && !s.flat && /^[vp]_/.test(s.name) ? PROPK : 1, sc = (s.sc || 1) * pk, cx = s.x + st[3] * (s.sc || 1) / 2, pv = !!previewTex(nm), w = st[3] * sc * gk0, h = pv ? w * t.image.height / t.image.width : st[4] * sc, gk = w + 'x' + h;
+    if (art() && !m.room && !m.stage && !s.flat && placeLandmark(m, s, st, z)) return;
     const profile=art()&&architectureOf(m,s,TS);
     if(profile){
       const library=needModel('regional_'+profile.style);
@@ -1204,7 +1265,7 @@ function foreground() {
 // ── 빛 ──
 const ROOMSUN = [.14, .8, .58];
 // 방 안의 빛: 바깥의 낮 빛(센 해, 누렇게 물들이기)을 그대로 쓰면 방이 온통 주황이다(기준 그림은 주황 8%, 거의 검정 48%, 밝기 48).
-// 해를 약하게, 물들이기를 빼고, 채도를 낮추고, 낮에도 등불을 켠다. 방 바닥과 벽 그림(FL1, WL1)이 오면 다시 맞춘다
+// 해를 약하게, 물들이기를 빼고, 채도를 낮추고, 낮에도 등불을 켠다. 방 바닥과 벽 그림(FL1, WL1)을 쓴다
 // 2026-11-21: 직접 잰 방(소림의 방, 무당 삼청전 안)은 밝기 37, 거의 검정이 5할이고 등롱 둘레만 밝았다. 우리 방은 밝기 52~64, 거의 검정 5~13%였다. 해와 하늘빛을 줄이고 등불을 키워 밝기 40~58, 거의 검정 14~30%로 옮겼다(사람이 어둠에 묻히지 않는 데까지만)
 const ROOMT = { day: { sunC: '#fff0d8', sunI: 2.1, sky: '#9a9486', gnd: '#3a3026', hemI: .48, fill: .17, con: 1.30, vig: 1.1, tint: [1, .98, .91], expo: .86, sat: .74, warm: 0, lamp: .75 },
   night: { sunC: '#ffc890', sunI: 1.5, sky: '#6e5e4c', gnd: '#261e16', hemI: .62, fill: .1, con: 1.2, vig: 1.05, tint: [1, .95, .88], expo: .9, sat: .85, warm: 0, lamp: 1.2 } }, ROOML = {};  // 밤의 방은 달빛이 아니라 촛불 빛이다: 누렇고 어둑하게, 등불 둘레가 밝다
@@ -1232,7 +1293,7 @@ function light() {
   lightFloweringPlums(timeOf());
   outdoorUniforms(T,L,wild?(timeOf()==='night'?.24:1):0,curMap?.id==='world');
   PALU.uAmb.value = curMap?.room && timeOf() === 'night' ? .12 : .22;  // 조각이 스스로 내는 빛: 밤의 방에서는 줄인다(벽만 훤해 보인다)
-  for (const m of GLOW) m.emissiveIntensity = m.userData.paper && curMap?.room ? (timeOf() === 'night' ? .1 : .8) : (L.lamp || 0) * .9;  // 밤에는 창에서 빛이 샌다. 방 안에서 보는 창호지(조각의 win_paper)는 거꾸로 낮에 바깥 빛으로 밝다
+  for (const m of GLOW) m.emissiveIntensity = m.userData.lattice ? .36 + .62 * (L.lamp || 0) : m.userData.paper && curMap?.room ? (timeOf() === 'night' ? .1 : .8) : (L.lamp || 0) * .9;  // 밤에는 창에서 빛이 샌다. 방 안에서 보는 창호지(조각의 win_paper)는 거꾸로 낮에 바깥 빛으로 밝다
   if (waterM) { WU.uRay.value.set(...L.sun).normalize();WU.uRayColor.value.set(L.sunC);WU.uGlint.value=wild?(timeOf()==='night'?.34:1):0; WU.uT.value = performance.now() / 1000; WU.uSky.value.set(L.skyT); WU.uDeep.value.set(L.lamp ? '#0e2430' : '#1f4a52'); }
   sun.color.set(L.sunC); sun.intensity = L.sunI * (!inBattle && ferryRain(curMap,G.S) ? .65 : 1); hemi.color.set(L.sky); hemi.groundColor.set(L.gnd); hemi.intensity = L.hemI;
   { const d = L.sun; fill.position.set(camT.x - d[0] * 800, 500, camT.z + 600); fill.target.position.set(camT.x, 0, camT.z); fill.intensity = L.sunI * (L.fill ?? .2); fill.color.set(L.fillC || '#c8c0b8'); }

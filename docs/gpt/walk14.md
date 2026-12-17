@@ -2,9 +2,9 @@
 
 단계 이름 `walk14` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-문파와 세가의 우두머리들이다. 일러스트는 있고 도트가 없다. (문파 장문인과 세가 가주)
+문파 장문인과 세가 가주의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `clan_hwangbo-walk.png` — 황보웅 (황보세가) — 키 `clan_hwangbo`
+### 1. `clan_hwangbo-walk.png` — 황보웅 (황보세가) — 키 `clan_hwangbo` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_hwangbo_n.webp
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 1, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `clan_jin-walk.png` — 진태석 (광동진가) — 키 `clan_jin` — **받음**
 
-인물: 쉰 살 거한. 붉은 무복, 드러난 굵은 팔뚝, 쇠로 된 권갑, 한 손에 든 술잔, 호탕한 웃음.
-```
+게임용 걷기 시트 `walk18.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `clan_jin-walk.png` — 진태석 (광동진가) — 키 `clan_jin`
+### 3. `clan_ak-walk.png` — 악정산 (산동악가) — 키 `clan_ak` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_jin_n.webp
+게임용 걷기 시트 `walk16.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `clan_yang-walk.png` — 양 태군 (신창양가) — 키 `clan_yang` — **받음**
 
-인물: 마흔다섯 살 남자. 소매 없는 남쪽풍 무복 위에 약방 앞치마, 권갑, 장사꾼처럼 눈치 빠른 표정.
-```
-
-### 3. `clan_ak-walk.png` — 악정산 (산동악가) — 키 `clan_ak`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_ak_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰다섯 살 남자. 금빛 가죽 갑옷을 덧댄 무복, 세워 쥔 긴 창, 곧은 자세, 근엄한 눈.
-```
-
-### 4. `clan_yang-walk.png` — 양 태군 (신창양가) — 키 `clan_yang`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/clan_yang_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 일흔 살 여성 집안 어른. 단정히 올린 은빛 머리, 짙은 남색 갑옷 무복, 붉은 술이 달린 창, 꼿꼿한 허리, 매서운 눈, 평범한 체형.
-```
+게임용 걷기 시트 `walk20.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 79번 `walk15` 사람 도트 15: 언창호, 장양 진인, 허정자, 무량 법사 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk15.md
+다음 단계: 83번 `cg02` 장면 그림 2: 떨어진 국자, 그믐밤, 마흔아홉 개의 위패, 창운문 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/cg02.md

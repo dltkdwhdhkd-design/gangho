@@ -2,9 +2,9 @@
 
 단계 이름 `walk03` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-이야기에서 주인공과 맞서거나 운명이 갈리는 사람들이다. 일러스트는 있고 도트가 없다. (이야기에서 맞서는 사람)
+이야기에서 맞서는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `wei-walk.png` — 낭리비어 위충 — 키 `wei`
+### 1. `wei-walk.png` — 낭리비어 위충 — 키 `wei` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/wei_n.webp
+게임용 걷기 시트 `walk26.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `lion-walk.png` — 광사자 맹호 — 키 `lion` — **받음**
 
-인물: 서른다섯 살 남자 수적 두목. 파란 머릿수건, 볕에 탄 피부, 젖은 삼베옷, 분수자.
-```
+게임용 걷기 시트 `walk22.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `lion-walk.png` — 광사자 맹호 — 키 `lion`
+### 3. `samaung-walk.png` — 패천도 사마웅 (사파 맹주) — 키 `samaung` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/lion_n.webp
+게임용 걷기 시트 `walk25.webp`에 등록됨(행 번호 0, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `ogang-walk.png` — 오강 (장강수로채 총채주) — 키 `ogang` — **받음**
 
-인물: 마흔 살 남자 산채 두목. 사자 갈기 같은 붉은 머리와 수염, 털가죽 조끼, 큰 도끼.
-```
-
-### 3. `samaung-walk.png` — 패천도 사마웅 (사파 맹주) — 키 `samaung`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/samaung_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰 살 남자, 사파 연합의 맹주. 거구에 검은 수염, 검붉은 장포 위에 낡은 가죽 어깨 보호대, 어깨에 멘 커다란 대도. 약속은 지키는 사람 특유의 묵직한 표정.
-```
-
-### 4. `ogang-walk.png` — 오강 (장강수로채 총채주) — 키 `ogang`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/ogang_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 쉰 살 남자. 맨어깨의 물결 문신, 쇠작살, 붉은 머릿수건.
-```
+게임용 걷기 시트 `walk23.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 16번 `walk04` 사람 도트 4: 구양철, 혈수 막고, 고진, 월천 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk04.md
+다음 단계: 18번 `fx4` 화산 매화: 남은 넷(꽃잎, 자하 기운, 자하검기, 이름띠 그림) — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx4.md

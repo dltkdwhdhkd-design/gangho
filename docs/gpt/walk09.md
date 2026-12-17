@@ -2,9 +2,9 @@
 
 단계 이름 `walk09` · 종류: 도트(걷기) · 차례표: https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/index.md
 
-첫 고을 청하진의 사람들과 어디서나 만나는 사람들이다. 일러스트는 있고 도트가 없다. (청하진과 자주 만나는 사람)
+청하진과 자주 만나는 사람의 걷는 도트다. 게임 시트에 이미 있는 사람은 다시 그리지 않는다.
 
-**이 단계에서 만들 것: 4개**
+**이 단계는 다 받았다. 다시 만들지 않는다.** 아래는 받을 때의 기록이다.
 
 ## 규칙
 
@@ -26,45 +26,21 @@
 
 ## 만들 것
 
-### 1. `kid-walk.png` — 동네 꼬마 — 키 `kid`
+### 1. `kid-walk.png` — 동네 꼬마 — 키 `kid` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/kid_n.webp
+게임용 걷기 시트 `walk22.webp`에 등록됨(행 번호 6, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 2. `beggar-walk.png` — 개방 거지 — 키 `beggar` — **받음**
 
-인물: 일곱 살쯤 된 시골 남자아이. 기운 삼베옷과 긴 바지, 짧은 머리, 앞니 하나가 빠진 밝은 웃음, 나무 막대기.
-```
+게임용 걷기 시트 `walk15.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-### 2. `beggar-walk.png` — 개방 거지 — 키 `beggar`
+### 3. `disc-walk.png` — 창운문 제자 — 키 `disc` — **받음**
 
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/beggar_n.webp
+게임용 걷기 시트 `walk20.webp`에 등록됨(행 번호 3, 0부터). 원본 PNG 수령 여부와는 별개다.
 
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
+### 4. `flower-walk.png` — 꽃 파는 노파 — 키 `flower` — **받음**
 
-인물: 서른다섯 살 남자 거지. 기운 누더기, 매듭 허리끈, 깨진 밥그릇, 능글맞은 표정.
-```
-
-### 3. `disc-walk.png` — 창운문 제자 — 키 `disc`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/disc_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 스무 살 남자. 흰 바탕에 푸른 띠의 문파 무복, 목검, 성실한 표정.
-```
-
-### 4. `flower-walk.png` — 꽃 파는 노파 — 키 `flower`
-
-일러스트(이 사람의 기준): https://dltkdwhdhkd-design.github.io/gangho/assets/art/flower_n.webp
-
-```text
-규칙대로 이 사람의 걷는 도트 한 장(4열 3행). 일러스트 속 사람과 똑같이.
-
-인물: 예순다섯 살 서역 여성. 낡은 머릿수건, 주름진 얼굴, 말린 달맞이꽃 바구니, 슬프지만 온화한 눈.
-```
+게임용 걷기 시트 `walk20.webp`에 등록됨(행 번호 7, 0부터). 원본 PNG 수령 여부와는 별개다.
 
 ## 스스로 확인
 
@@ -81,4 +57,4 @@
 
 ---
 
-다음 단계: 43번 `walk10` 사람 도트 10: 떠돌이 비무객, 순이네, 순이 아버지 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/walk10.md
+다음 단계: 44번 `rock1` 산길: 바위 무늬, 산길에 놓는 것 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/rock1.md
