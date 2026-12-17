@@ -112,7 +112,7 @@ function bolt(x1, y1, x2, y2, c0, c1, life, delay = 0) {
 export function swing(B, st, a, h, sk) {
   const [c0, c1, c2] = C(st), an = Math.atan2(a.ay, a.ax), x = a.x, y = a.y - 6, ult = sk?.ult;
   if (h.shape === 'line') P(B, { k: 'thrust', x, y, ang: an, plum: st === 'plum' && !!sk && !sk.basic && !!SHEET.hs_thrust, life: st === 'plum' && sk && !sk.basic && SHEET.hs_thrust ? .5 : .26, s: Math.min(h.len || 40, 140), w: Math.min(h.w || 10, 40) * .45, col: c0, col2: c1, add: 1 });
-  else if (h.shape === 'circle') P(B, { k: 'ring', x: x + a.ax * (h.off || 0), y: a.y + a.ay * (h.off || 0), life: .3, s: 6, s2: (h.r || 30) * .95, col: c0, w: 3, add: 1, flat: 1 });
+  else if (h.shape === 'circle') P(B, { k: 'ring', sweepSheet: true, x: x + a.ax * (h.off || 0), y: a.y + a.ay * (h.off || 0), life: .3, s: 6, s2: (h.r || 30) * .95, col: c0, w: 3, add: 1, flat: 1 });
   else P(B, { k: 'slash', x, y, ang: an, big: !!ult, plum: st === 'plum' && !!sk && !sk.basic, r: Math.min(h.r || 30, 90) * .8, sweep: Math.min((h.a || 80) * Math.PI / 180, 2.6), life: .28, w: ult ? 7 : 4, col: c0, col2: c1, add: 1, flip: (a.swingN = (a.swingN || 0) + 1) % 2 });
   const R = h.shape === 'line' ? (h.len || 40) : (h.r || 30), n = ult ? 22 : 8;
   for (let i = 0; i < n; i++) {
@@ -218,7 +218,7 @@ export function draw(c, B, under, ox, oy, projs = [], raw, M) {
     x.save(); at(x, p.x, p.y, p.flat); x.globalAlpha = clamp(al, 0, 1); if (p.add) x.globalCompositeOperation = 'lighter';
     shape(x, p, u, !!M); x.restore(); n++;
   }
-  for (const p of projs) { LN.save(); at(LN, p.x, p.y); if (p.img === 'plum' || p.st && (p.img === 'p_energy' || p.img === 'p_bigenergy')) drawProj(LN, p, p.st || 'plum'); else raw(LN, p); LN.restore(); n++; }
+  for (const p of projs) { LN.save(); at(LN, p.x, p.y); if (p.img === 'plum' || p.st && (p.img === 'p_energy' || p.img === 'p_bigenergy')) drawProj(LN, p, p.st || 'plum', !!M); else raw(LN, p); LN.restore(); n++; }
   if (!n) return;
   crisp(LN); crisp(LA);
   c.save(); c.imageSmoothingEnabled = false; if (M) c.setTransform(4, 0, 0, 4, 0, 0);
@@ -261,7 +261,12 @@ function shape(c, p, u, hd) {
       }
       break;
     }
-    case 'ring': { const r = lerp(p.s, p.s2, 1 - (1 - u) * (1 - u)); c.strokeStyle = p.col; c.lineWidth = Math.max(.3, p.w * (1 - u)); c.beginPath(); c.ellipse(x, y, r, r * (p.flat ? .55 : 1), 0, 0, 6.29); c.stroke(); break; }
+    case 'ring': {
+      if (hd && p.sweepSheet && SHEET.sw_ring) {
+        sheetAt(c, 'sw_ring', Math.floor(u * SHEET.sw_ring.n), x, y, p.s2 * 2.5 / SHEET.sw_ring.w);
+        break;
+      }
+      const r = lerp(p.s, p.s2, 1 - (1 - u) * (1 - u)); c.strokeStyle = p.col; c.lineWidth = Math.max(.3, p.w * (1 - u)); c.beginPath(); c.ellipse(x, y, r, r * (p.flat ? .55 : 1), 0, 0, 6.29); c.stroke(); break; }
     case 'hsswirl': { if (sheetAt(c, 'hs_swirl', Math.min(7, Math.floor(u * 8)), x, y, 1.1)) break; break; }
     case 'bloom': {  // 봉오리 → 반쯤 → 만개 → 번쩍 → (터지면 꽃잎이 따로 흩날린다)
       const big = p.big;
@@ -345,7 +350,7 @@ function shape(c, p, u, hd) {
       break; }
     case 'thrust': {  // 찌르기 검기: 창끝처럼 뾰족한 빛줄기, 흰 심지, 끝에서 고리 충격파
       if (p.plum) { sheetAt(c, 'hs_thrust', Math.min(5, Math.floor(u * 6)), x + Math.cos(p.ang) * p.s / 2, y + Math.sin(p.ang) * p.s / 2, p.s / SHEET.hs_thrust.w, p.ang); break; }  // 화산 찌르기(칠매검): 선을 따라 매화 일곱 송이가 피고 흩어진다(hs_thrust)
-      if (SHEET.sw_thrust) { sheetAt(c, 'sw_thrust', Math.floor(u * 6), x + Math.cos(p.ang) * p.s / 2, y + Math.sin(p.ang) * p.s / 2, p.s / SHEET.sw_thrust.w, p.ang); break; }
+      if (hd && SHEET.sw_thrust) { sheetAt(c, 'sw_thrust', Math.floor(u * 6), x + Math.cos(p.ang) * p.s / 2, y + Math.sin(p.ang) * p.s / 2, p.s / SHEET.sw_thrust.w, p.ang); break; }
       c.translate(x, y); c.rotate(p.ang); const l = p.s * Math.min(1, u * 4), w = Math.max(2, p.w * 1.3) * (1 - u * .7);
       const A = c.globalAlpha, blade = (ww, col, al, l0 = 0) => { c.globalAlpha = A * al; c.fillStyle = col; c.beginPath(); c.moveTo(l0, -ww / 2); c.lineTo(l * .78, -ww * .32); c.lineTo(l, 0); c.lineTo(l * .78, ww * .32); c.lineTo(l0, ww / 2); c.closePath(); c.fill(); };
       blade(w * 1.8, p.col, .45); blade(w, p.col2 || p.col, 1); blade(w * .32, '#ffffff', 1, l * .1); c.globalAlpha = A;
@@ -355,7 +360,7 @@ function shape(c, p, u, hd) {
 }
 
 // 날아가는 기운: 세력마다 다른 꼴로 그린다(옛 그림 p_energy 자리를 바꾼다)
-function drawProj(c, p, st) {
+function drawProj(c, p, st, hd) {
   const [c0, c1, c2] = C(st), big = p.img === 'p_bigenergy', s = big ? 1.5 : 1;
   if (st === 'plum' || st === 'lotus' || p.img === 'plum') return swirl(c, p, st === 'lotus' ? 'lotus' : 'plum', s);
   c.save(); c.translate(p.x, p.y); c.globalCompositeOperation = 'lighter';
@@ -369,7 +374,12 @@ function drawProj(c, p, st) {
     case 'star': case 'glyph': case 'gold': c.rotate(p.age * 12); c.fillStyle = c0; c.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 1.8 : 5, q = i * Math.PI / 4; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.closePath(); c.fill(); c.fillStyle = c1; c.fillRect(-1, -1, 2, 2); break;
     case 'water': c.strokeStyle = c1; c.lineWidth = 2; c.beginPath(); c.arc(-4, 0, 8, -1, 1); c.stroke(); c.strokeStyle = c0; c.lineWidth = 3; c.beginPath(); c.arc(-7, 0, 8, -.9, .9); c.stroke(); break;
     case 'quake': case 'dust': c.rotate(p.age * 10); c.fillStyle = c0; c.fillRect(-3, -3, 6, 6); c.fillStyle = c2; c.fillRect(-1, -3, 4, 2); break;
-    default: c.strokeStyle = c1; c.lineWidth = 2.4; c.beginPath(); c.arc(-6, 0, 11, -1.1, 1.1); c.stroke(); c.strokeStyle = c0 + 'aa'; c.lineWidth = 4; c.beginPath(); c.arc(-9, 0, 11, -1, 1); c.stroke();  // 바람·청운·검기: 초승달 검기
+    default:
+      if (hd && SHEET.sw_wave) {
+        sheetAt(c, 'sw_wave', Math.floor((p.age || 0) * 16) % SHEET.sw_wave.n, 0, 0, .55);
+        break;
+      }
+      c.strokeStyle = c1; c.lineWidth = 2.4; c.beginPath(); c.arc(-6, 0, 11, -1.1, 1.1); c.stroke(); c.strokeStyle = c0 + 'aa'; c.lineWidth = 4; c.beginPath(); c.arc(-9, 0, 11, -1, 1); c.stroke();  // 바람·청운·검기: 초승달 검기
   }
   c.restore();
 }

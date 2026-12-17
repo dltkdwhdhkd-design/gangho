@@ -49,4 +49,4 @@ IN8 여섯 칸은 창과 문, IN1 여섯 칸은 방 종류에 맞춰 거는 장�
 
 ---
 
-다음 단계: 8번 `fx2` 검기 2: 찌르기, 회전 베기, 날아가는 검기 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/fx2.md
+다음 단계: 9번 `room3` 방 안 살림 1: 제단, 도자기와 화분, 불빛 — https://dltkdwhdhkd-design.github.io/gangho/docs/gpt/room3.md
