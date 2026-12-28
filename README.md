@@ -3,6 +3,11 @@
 군에서 버려진 낭인이 객잔에서 밥값을 갚다가, 찢어진 비급 일곱 장을 찾아 강호로 나서는 도트 무협 액션 게임입니다.
 평타와 초식을 직접 눌러 싸우고, 어떤 초식을 네 칸에 넣을지는 메뉴에서 고릅니다.
 
+## 입체 수련
+[3D로 직접 수련](https://dltkdwhdhkd-design.github.io/gangho/trail/) · [자동 시연](https://dltkdwhdhkd-design.github.io/gangho/trail/?auto=1) · [Unity 프로젝트](Unity/)
+
+웹 미리보기와 Unity 프로젝트는 동일한 인물, 지형 배치와 소품 데이터를 사용합니다. 수련 기록은 본편 저장에 영향을 주지 않습니다.
+
 ## 청풍골 빙결 수련
 [게임에서 자동 시연](https://dltkdwhdhkd-design.github.io/gangho/?hd2d=1&frost=replay) · [직접 수련](https://dltkdwhdhkd-design.github.io/gangho/?hd2d=1&frost=play) · [영상으로 보기](https://dltkdwhdhkd-design.github.io/gangho/frost.html)
 
