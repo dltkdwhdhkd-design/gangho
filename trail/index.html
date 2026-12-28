@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../assets/items/scroll.png">
+<title>강호행 · 청풍골 입체 수련</title>
+<style>
+@font-face{font-family:G;src:url(../assets/font/Galmuri14.woff2)}*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fff7dd;background:#121e19;font:16px G,sans-serif;touch-action:none;user-select:none}canvas{display:block}header,footer,nav,#report,#wait,aside{position:absolute;z-index:2;text-shadow:0 2px 5px #111}header{top:4vh;left:4vw}strong{font:700 clamp(20px,2.3vw,35px) serif;letter-spacing:4px}small{display:block;font-size:13px;margin-top:6px}meter{display:block;width:min(27vw,216px);height:14px;accent-color:#d35033}meter::-webkit-meter-optimum-value{background:#d35033}nav{top:4vh;right:4vw}footer{right:4vw;bottom:5vh;display:flex;gap:7px}aside{bottom:5vh;left:4vw;font-size:14px;background:#10241ab0;padding:9px}button,select,a{font:inherit;color:inherit;border:1px solid #c6ad7f;background:#102423dc;padding:9px 13px;cursor:pointer;text-decoration:none;border-radius:2px}button b{font-weight:400;margin-right:9px;color:#f9d692}select{max-width:28vw}button:hover{background:#366466}#wait,#report{inset:46% 0 auto;text-align:center;font:700 24px serif;pointer-events:none}#report{top:16%;letter-spacing:4px}#pad{display:none;position:absolute;border:1px solid #f4dfa594;bottom:6vh;left:6vw;width:104px;height:104px;border-radius:50%;background:#10242366}#pad span{border-radius:50%;position:absolute;inset:32px;background:#efddaeaf}body.clean :is(header,footer,nav,aside,#report,#pad){display:none}
+@media(pointer:coarse),(max-width:850px){#pad{display:block}aside,button b{display:none}body{font-size:13px}button,select,a{padding:9px 7px}footer{max-width:61vw;flex-wrap:wrap;justify-content:flex-end}}
+</style>
+<header><strong id="title">청풍골</strong><meter min="0" max="100" value="100"></meter><small id="info"></small></header>
+<nav><select aria-label="지역 이동"></select> <button id="auto">자동 시연</button> <a href="../?hd2d=1">본편</a></nav>
+<div id="report"></div><div id="wait">강호로 들어가는 중…</div>
+<aside>WASD 이동　·　드래그로 시점 회전　·　H 화면 정리</aside>
+<div id="pad"><span></span></div>
+<footer><button data-act="0"><b>J</b>베기</button><button data-act="1"><b>K</b>경공</button><button data-act="2"><b>U</b>빙백신장</button><button data-act="3"><b>I</b>빙하세계</button></footer>
+<script type="module" src="view.js"></script></html>
