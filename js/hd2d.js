@@ -1,5 +1,7 @@
+import {attire,beastTile,prepareBeasts} from './hd2d/foe-art.js';
+import {province,makeAir} from './hd2d/provinces.js';
 import {makeFrost} from './hd2d/frost.js';
-import { plantMeadow, clearSight, breeze, woodland, skyline } from './hd2d/meadow.js';
+import { plantMeadow, clearSight, breeze, skyline } from './hd2d/meadow.js';
 import { WALL_ART, hangPanel } from './hd2d/wall-art.js';
 import { ferryRain } from './cheongha-scenery.js';
 import { makeDiscoveries } from './hd2d/discoveries.js';
@@ -50,7 +52,7 @@ export const ACTK = 1.05, CAMK = qn('camk') || .95, PROPK = .62;
 // 큰 지도(world)는 멀리 봐야 하는 지도라 마을 값(CAMK)을 쓰면 땅 그림이 뭉개지고 좁게 보인다. 큰 지도는 만들 때 맞춘 값을 따로 둔다
 const CAMW = 4.05, ACTW = 1.3;
 const MAP_PITCH=(qn('pitch')||43)*DEG, MAP_FOV=qn('fov')||23;
-const follow=m=>woodland(m)&&art()&&(!HD.opt.overview||G.frost);
+const follow=m=>!!m&&art()&&!HD.peek&&(!HD.opt.overview||!!G.frost);
 const TRAIL_PITCH=(qn('pitch')||26)*DEG, TRAIL_FOV=qn('fov')||25;
 // 방 안과 전투는 따로 맞춰 둔 크기를 그대로 둔다(방: 사람 PSC 배, 카메라 CAMR / 전투: 사람 ACTB 배, 카메라 CAMB)
 const CAMR = 1.25, AHEADR = .2, ACTB = 1.3, CAMB = 1.12;  // CAMR: 방 안 사람 키가 화면 높이의 1/7.7이 되게(기준 그림 docs/ref/ws-interior.jpg에서 잰 값. 전에는 1.12로 1/6.9였다). AHEADR: 방에서는 주인공을 화면 가운데보다 한참 아래에 세워 뒷벽을 넓게 담는다  // 인물 도트의 키(평면도 점). 화면 높이의 1/zoom이 되게 카메라 거리를 잡는다
@@ -134,13 +136,14 @@ HD.fieldKey = o => {
   if (!art() || !o) return null;
   if (!walking.type_BlueSamurai) {loadCastIndex(PV);return null;}
   const raw = (o.me ? G.S.look : o.spr || '').split('/').pop().replace(/_(q|d)$/,'');
-  const pool = [o.id,o.id?.replace(/^fan_/,''),o.uniform, /^fd_([a-z]+)_/.test(o.foes?.[0]||'') && 'uniform_'+o.foes[0].split('_')[1], o.role,ROLE[o.hint],...(o.keys||[]),
+  const pool = [o.id,o.id?.replace(/^fan_/,''),o.uniform,attire(o.foes?.[0]), /^fd_([a-z]+)_/.test(o.foes?.[0]||'') && 'uniform_'+o.foes[0].split('_')[1], o.role,ROLE[o.hint],...(o.keys||[]),
     roamingEnemyArt[o.foes?.[0]]?.replace(/^n_/,''),({Igyeom:'igyeom', Mugyeong:'mugyeong', Yeonjae:'yeonjae', Jaeha:'jaeha'})[raw],'type_'+raw];
   return pool.find(id=>id && walking[id]) || null;
 };
 HD.preparePeople = async people => {
   if (!HD.want || HD.off || !art()) return;
   await loadCastIndex(PV);
+  if(people.some(n=>n.foes?.length))prepareBeasts();
   const pages=new Set(people.map(o=>walking[HD.fieldKey(o)]?.[0]).filter(Boolean));
   await Promise.all([...pages].map(page=>loadActorPage(PV,page)));
 };
@@ -1074,16 +1077,22 @@ function frameOf(key, dirCol, row, diag) {
   if (dg) { const k = 16 * (dg.hd || 1); return { t: sheetTex(key + '_d'), sx: (diag % 2) * k, sy: Math.min(row, 3) * k, s: k, flip: diag > 1 }; }
   const f = 16 * (img.hd || 1), r = Math.min(row, Math.floor(img.height / f) - 1); return { t: sheetTex(key), sx: dirCol * f, sy: r * f, s: f, flip: false };
 }
-let castPose;
+const poses=new Map();
 function fieldCast(n,slot,identity){
+  const key=identity+':'+(n.gear||'palm');
+  let castPose=poses.get(key);
   if(!castPose){
     castPose=new T.CanvasTexture(mk(256,256));castPose.colorSpace=T.SRGBColorSpace;
     castPose.magFilter=T.NearestFilter;
+    poses.set(key,castPose);
   }
+  if(castPose.userData.pose!==n.castPose || castPose.userData.right!==n.castRight){
   const ctx=castPose.image.getContext('2d');
   ctx.clearRect(0,0,256,256);
-  if(!drawMotion(ctx,PV,combatLayout,slot,[n.castPose,'palm'],n.castRight,128,246,144,false,identity))return false;
+  if(!drawMotion(ctx,PV,combatLayout,slot,[n.castPose,n.gear||'palm'],n.castRight,128,246,144,false,identity))return false;
+  castPose.userData={pose:n.castPose,right:n.castRight};
   castPose.needsUpdate=true;
+  }
   actor(castPose,0,0,256,248,false,n.x,n.y,CHAR*248/144,n.leapHeight||0,256/248);
   blob(n.x,n.y,1);return true;
 }
@@ -1122,14 +1131,32 @@ function fieldWalker(n, row, time, identity) {
   blob(n.x, n.y, 1);
   return true;
 }
+const wildlifeSheets=new WeakMap();
+function fieldBeast(n){
+  const tile=beastTile(n.foes?.[0]);if(!tile)return false;
+  let t=wildlifeSheets.get(tile.page);
+  if(!t){
+    t=new T.Texture(tile.page);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
+    wildlifeSheets.set(tile.page,t);
+  }
+  const {x,y,w,h,size}=tile;
+  actor(t,x,y,w,h,n.dir===3,n.x,n.y,Math.min(31,size),0,w/h);
+  blob(n.x,n.y,Math.min(2,size/15));return true;
+}
 function syncActors(F) {
   used = 0; usedB = 0; const p = F.p, S = G.S, put = (key, dir, row, x, y, o = {}) => { const fr = frameOf(key, dir, row, o.diag); if (!fr || !fr.t) return; const sz = o.size || (KIDS.has(key) ? 11 : 16); actor(fr.t, fr.sx, fr.sy, fr.s, fr.s, fr.flip, x, y, sz * OLDK, o.lift || 0, .84); blob(x, y, sz / 16); };
   for (const n of F.npcs) { if (n.hide > 0) continue; if (n.stamp) { const t = stampTex(n.stamp); if (t) actor(t, 0, 0, t.image.width, t.image.height, false, n.x, n.y, 16 * (OLDSC[n.stamp] ?? .66) / HD.actK(curMap)); continue; }  // 일감 표시용 소품(걸레질 자리의 독 따위)은 사람 크기 배율을 안 받고 바닥 소품 크기로(방 안에서 사람만 한 독이 되던 것)
     if (fieldWalker(n, n.pose ?? Math.floor(n.walk || 0) % 4, F.t)) continue;
     const key = n.spr.includes('/') ? n.spr : 'chars/' + n.spr, pk = n.id && PEOPLE.has('n_' + n.id) ? 'n_' + n.id : n.role && PEOPLE.has('n_' + n.role) ? 'n_' + n.role : ROLE[n.hint] && PEOPLE.has('n_' + ROLE[n.hint]) ? 'n_' + ROLE[n.hint] : null, yt = (pk && previewTex(pk)) || (key === 'chars/Princess' && previewTex('yun')) || (NEWNPC[key] && NEWNPC[key].map(previewTex).find(Boolean)); if (yt) { actor(yt, n.dir * 56, (n.pose ?? Math.floor(n.walk || 0) % 4) % 4 * 56, 56, 56, false, n.x, n.y, CHAR * 56 / 48); blob(n.x, n.y, 1); continue; } put(key, n.dir, n.pose ?? Math.floor(n.walk || 0) % 4, n.x, n.y, { diag: n.walk ? n.diag : undefined, size: n.size, lift: n.hopT > 0 ? Math.sin(n.hopT / .4 * Math.PI) * 2.5 : 0 }); }
-  const walker = (n, row) => { if (fieldWalker(n, row, F.t)) return; const key = n.spr.includes('/') ? n.spr : 'chars/' + n.spr, pk = n.role && PEOPLE.has('n_' + n.role) ? 'n_' + n.role : roamingEnemyArt[n.foes?.[0]], yt = (pk && previewTex(pk)) || (NEWNPC[key] && NEWNPC[key].map(previewTex).find(Boolean)); if (yt) { actor(yt, n.dir * 56, row % 4 * 56, 56, 56, false, n.x, n.y, CHAR * 56 / 48); blob(n.x, n.y, 1); } else put(key, n.dir, row, n.x, n.y, { size: n.size }); };
+  const walker = (n, row) => { if (fieldBeast(n)||fieldWalker(n, row, F.t)) return; const key = n.spr.includes('/') ? n.spr : 'chars/' + n.spr, pk = n.role && PEOPLE.has('n_' + n.role) ? 'n_' + n.role : roamingEnemyArt[n.foes?.[0]], yt = (pk && previewTex(pk)) || (NEWNPC[key] && NEWNPC[key].map(previewTex).find(Boolean)); if (yt) { actor(yt, n.dir * 56, row % 4 * 56, 56, 56, false, n.x, n.y, CHAR * 56 / 48); blob(n.x, n.y, 1); } else put(key, n.dir, row, n.x, n.y, { size: n.size }); };
   for (const r of F.roam) if (!r.gone) { walker(r, Math.floor(r.walk || 0) % 4); for (const q of r.crew || []) walker(q, Math.floor(q.walk || 0) % 4); }  // 떠도는 무리·길손과 그 뒤를 따르는 사람들
   if (G.party && F.m.id !== 'world0') G.party.members().forEach((id, i) => { if (F.npcs.some(n => n.id === id)) return; const q = F.trail[Math.min(F.trail.length - 1, 16 + i * 16)]; if (!q) return; const s = G.party.spr(id); if (walking[id] || walking['type_' + s] || PEOPLE.has('n_' + id)) return walker({ id, spr: s, role: id, dir: q.dir, x: q.x, y: q.y, walk: p.walk }, Math.floor(p.walk) % 4); const key = s.includes('/') ? s : 'chars/' + s; put(key, q.dir, Math.floor(p.walk) % 4, q.x, q.y, { diag: p.walk ? q.diag : undefined }); });  // 동료도 새 사람 시트가 있으면 그것으로
+  for(const [i,n] of (F.frost?.targets||[]).entries()){
+    const beat=Math.sin(F.t*2.1+i*1.67);
+    n.castPose=n.frozen>0?'reel':beat>.55?'cover':beat<-.7?'chamber':'ready';
+    n.castRight=n.x<p.x;
+    fieldWalker(n,0,F.t,n.id);
+  }
   const modelAnimals=syncWildlife(actG,art()&&MODELS.river_land,F.animals||[],(x,y)=>hAt(curMap,x,y),HS,ZS);
   for (const a of F.animals || []) { if (a.gone||modelAnimals.has(a)) continue; const im = IMG[a.spr]; if (!im) continue; const t = sheetTex(a.spr); actor(t, (Math.floor(a.walk) % 2) * 16, 0, 16, 16, a.vx < 0, a.x, a.y - 1, 16); blob(a.x, a.y, .8); }
   const me = S.look === 'BlueSamurai' && previewTex('me');  // 맛보기: 칸 56점, 사람 키 48점 → 사람 키가 CHAR가 되게 판을 키운다
@@ -1158,12 +1185,12 @@ function outdoorShadow(dir,half){
 function placeCam(F, dt) {
   const m=F.m,p=HD.peek?{x:HD.peek[0],y:HD.peek[1]}:F.p,Wm=m.w*TS,Dm=m.h*TS*ZS;
   const wild=outdoors(m),world=wild&&m.id==='world';
-  const rear=follow(m);
-  activePitch=rear?13*DEG:world?MAP_PITCH:wild?TRAIL_PITCH:PITCH;
-  lens(rear?35:world?MAP_FOV:wild?TRAIL_FOV:FOV);
-  const pitch=activePitch,f=cam.fov*DEG/2,vh=CHAR*HD.opt.zoom*(m.room?CAMR:world?CAMW:rear?.59:CAMK);
+  const profile=province(m),styled=follow(m),rear=styled&&!world&&!m.room;
+  activePitch=styled?profile.pitch*DEG:world?MAP_PITCH:wild?TRAIL_PITCH:PITCH;
+  lens(styled?profile.fov:world?MAP_FOV:wild?TRAIL_FOV:FOV);
+  const pitch=activePitch,f=cam.fov*DEG/2,vh=CHAR*HD.opt.zoom*(styled?profile.scale:m.room?CAMR:world?CAMW:CAMK);
   dist=vh/(2*Math.tan(f));
-  const ty=(rear?16:8)*HS,hc=ty+dist*Math.sin(pitch),back=dist*Math.cos(pitch),hw=vh*.5*W/H;
+  const ty=(rear?profile.wilderness?16:13:8)*HS,hc=ty+dist*Math.sin(pitch),back=dist*Math.cos(pitch),hw=vh*.5*W/H;
   const reset=camT.x<0||!dt||!!HD.peek;
   if(reset){lead.x=0;lead.z=0;}
   else{
@@ -1182,7 +1209,7 @@ function placeCam(F, dt) {
   if(rear){
     // Keep exits at the sides and bottom reachable even at full running speed.
     tx=p.x+8+lead.x;
-    tz=(p.y+lead.z*.4-vh*.30)*ZS;
+    tz=(p.y+lead.z*.4-vh*(profile.wilderness?.30:.23))*ZS;
   }
   const gy = hAt(m,p.x,p.y);  // 주인공이 선 땅의 높이. 단 위에 서면 카메라도 그만큼 따라 올라간다(안 그러면 두 단 위에서 주인공이 사람 키의 1.2배만큼 화면 위로 밀려났다)
   if (reset) camT.set(tx, ty + gy, tz); else { const k = 1 - Math.exp(-dt * 7), ky = 1 - Math.exp(-dt * 4); camT.set(camT.x + (tx - camT.x) * k, camT.y + (ty + gy - camT.y) * ky, camT.z + (tz - camT.z) * k); }
@@ -1306,6 +1333,11 @@ const LT = () => {
     const l=daylight(t,clock);
     return follow(curMap)&&t==='day'?{...l,hemI:1.32,sunI:4.5,fill:.22,sat:1.05,expo:1.24,vig:.31}:l;
   }
+  if(curMap?.room&&follow(curMap)){
+    const light=ROOMT[t==='night'?'night':'day'];
+    return {...L,...light,fill:.31,hemI:t==='night'?.65:.88,expo:t==='night'?1.02:1.14,sat:1.06,vig:.43};
+  }
+  if(inBattle&&!curMap?.room)return daylight(t);
   return curMap?.room?(ROOML[t]||={...L,...ROOMT[t==='night'?'night':'day']}):L;
 };
 const timeOf0=()=>{
@@ -1327,7 +1359,7 @@ function light() {
   sun.color.set(L.sunC); sun.intensity = L.sunI * (!inBattle && ferryRain(curMap,G.S) ? .65 : 1); hemi.color.set(L.sky); hemi.groundColor.set(L.gnd); hemi.intensity = L.hemI;
   { const d = L.sun; fill.position.set(camT.x - d[0] * 800, 500, camT.z + 600); fill.target.position.set(camT.x, 0, camT.z); fill.intensity = L.sunI * (L.fill ?? .2); fill.color.set(L.fillC || '#c8c0b8'); }
   scene.fog.color.set(L.fog); scene.fog.near=dist*(wild?.97:3);scene.fog.far=dist*(wild?(curMap.id==='world'?2.48:2.95):13); backdrop(L);
-  const rear=wild&&follow(curMap);
+  const rear=!curMap.room&&curMap.id!=='world'&&follow(curMap);
   if(rear){scene.fog.near=dist*1.6;scene.fog.far=dist*4.4;}
   skyline(T,scene,cam,curMap,rear,L);
   const sz = fxNow() === 'high' ? 4096 : fxNow() === 'low' ? 1024 : 2048; if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); sun.shadow.map?.dispose(); sun.shadow.map = null; }
@@ -1432,6 +1464,11 @@ function winOf(F) {
   return winM;
 }
 let discoveries;
+let air;
+function airAt(m,p,t){
+  air??=makeAir(T,scene);
+  air(m,p,t,ZS,hAt(m,p.x,p.y),timeOf()==='night',fxNow()==='low');
+}
 let frostView;
 function drawFrost(events,t,targets,convert){
   if(!frostView && (targets || events?.length))frostView=makeFrost(T,scene,ZS);
@@ -1446,8 +1483,8 @@ function render(F) {
   if (!discoveries) { discoveries=makeDiscoveries(T);scene.add(discoveries.root); }
   discoveries.update(F.spots,(x,y)=>hAt(curMap,x,y),ZS);
   drawFrost(F.frost?.events,F.t,F.frost?.targets,a=>a);
-  if(woodland(F.m))clearSight(propG,F.p,cam,ZS,follow(F.m));
-  breeze(F.t,F.p,ZS); syncActors(F); fades(F, dt); light();
+  if(!F.m.room&&F.m.id!=='world')clearSight(propG,F.p,cam,ZS,follow(F.m));
+  airAt(curMap,F.p,F.t);breeze(F.t,F.p,ZS); syncActors(F); fades(F, dt); light();
   { const [x, y] = proj(F.p.x, F.p.y, 8), k = post.h / H, v = V().set(F.p.x, 8 * HS + hAt(curMap, F.p.x, F.p.y), (F.p.y + 1) * ZS).applyMatrix4(cam.matrixWorldInverse);  // 구멍: 화면의 주인공 가슴 자리, 주인공 키의 0.9배 반지름
     if (!HOLE.uHole.value) HOLE.uHole.value = new T.Vector3(); HOLE.uHole.value.set(x * post.w / W, (H - y) * k, (F.m.id==='world'?Math.abs(proj(F.p.x,F.p.y,15)[1]-proj(F.p.x,F.p.y)[1])*.62:HD.pxPerUnit()*CHAR*.9)*k); HOLE.uHoleZ.value = -v.z - 2; }
   shadowTick(); R.setRenderTarget(post.scene); R.render(scene, cam); postFx(F);
@@ -1492,24 +1529,25 @@ function syncBattle(B) {
   for (let i = used; i < pool.length; i++) pool[i].visible = false; for (let i = usedB; i < blobs.length; i++) blobs[i].visible = false; for (let i = usedBB; i < bboard.length; i++) bboard[i].mesh.visible = false;
 }
 function placeCamBattle(B, dt) {
-  activePitch=PITCH;lens(FOV);
+  const close=follow(curMap),pitch=close?(curMap.room?29:23)*DEG:PITCH;
+  activePitch=pitch;lens(close?38:FOV);
   const m=curMap,Wm=m.w*TS,Hm=m.h*TS; let sx = 0, sy = 0, n = 0;
   for (const a of B.actors) { if (a.dead) continue; const k = a.isPlayer ? 3 : 1; const pos=battlePoint(a.x,a.y); sx += pos.x*k; sy += pos.y*k; n += k; }
-  const ax = n ? sx / n : Wm / 2, ay = n ? sy / n : Hm / 2, f = FOV / 2 * DEG;
+  const ax = n ? sx / n : Wm / 2, ay = n ? sy / n : Hm / 2, f = cam.fov / 2 * DEG;
   const spread=Math.max(0,...B.actors.filter(a=>!a.dead).map(a=>{const pos=battlePoint(a.x,a.y);return Math.hypot(pos.x-ax,(pos.y-ay)*.85);}));
-  let d=CHAR*HD.opt.zoom*CAMB*Math.min(1.73,1.34+spread/880)/(2*Math.tan(f));const hw=d*Math.tan(f)*W/H;
+  let d=CHAR*HD.opt.zoom*CAMB*(close?Math.min(1.76,.87+spread/330):Math.min(1.73,1.34+spread/880))/(2*Math.tan(f));const hw=d*Math.tan(f)*W/H;
   let tx = Wm<2*hw?Wm*.5:Math.min(Wm-hw+20,Math.max(hw-20,ax)), tyP = Math.min(Hm - 50, Math.max(50, ay - 16));  // 사람보다 조금 북쪽을 겨눠 무대 뒤 담과 건물이 화면에 들어온다
   // 주인공은 늘 화면 안에 둔다. 전에는 싸우는 사람들의 가운데만 겨눠서, 적과 떨어져 아래나 구석으로 가면 주인공이 화면 밖으로 나갔다(시작할 때 동료도 화면 아래로 잘렸다)
   // 화면 세로 자리 sy(-1 맨 위, +1 맨 아래)에 놓이는 땅이 겨눈 곳에서 평면도로 몇 점 아래인지 구해, 주인공 발이 화면 위 15%~아래 75% 사이에 오게 겨눈 곳을 당긴다. 가로는 주인공 깊이에서 보이는 폭의 8할 안
   const P=B.p&&!B.p.dead?battlePoint(B.p.x,B.p.y):null;
-  if (P) { const hcam = 8 * HS + d * Math.sin(PITCH), back = d * Math.cos(PITCH), planAt = sy => (back - hcam / Math.tan(PITCH + Math.atan(sy * Math.tan(f)))) / ZS;
+  if (P) { const hcam = 8 * HS + d * Math.sin(pitch), back = d * Math.cos(pitch), planAt = sy => (back - hcam / Math.tan(pitch + Math.atan(sy * Math.tan(f)))) / ZS;
     tyP = Math.min(P.y - planAt(-.7), Math.max(P.y - planAt(.5), tyP));
-    const mx = (d - (P.y - tyP) * ZS * Math.cos(PITCH)) * Math.tan(f) * W / H * .8; tx = Math.min(P.x + mx, Math.max(P.x - mx, tx)); }
+    const mx = (d - (P.y - tyP) * ZS * Math.cos(pitch)) * Math.tan(f) * W / H * .8; tx = Math.min(P.x + mx, Math.max(P.x - mx, tx)); }
   if (B.zoomT > 0) { const u = Math.sin(Math.min(1, B.zoomT / .75) * Math.PI); d*=1-.16*u;const aim=battlePoint(B.zoomX??B.p.x,B.zoomY??B.p.y);tx+=(aim.x-tx)*.5*u;tyP+=(aim.y-tyP)*.5*u; }
   if (B.shakeT > 0) { tx += (Math.random() - .5) * 2 * B.shakeA; tyP += (Math.random() - .5) * 2 * B.shakeA; }
   dist = d; const ty = 8 * HS+hAt(m,P?.x??ax,P?.y??ay), tz = tyP * ZS;
   if (camT.x < 0 || !B.camInit) { camT.set(tx, ty, tz); B.camInit = true; } else { const k = 1 - Math.exp(-dt * 6); camT.set(camT.x + (tx - camT.x) * k, ty, camT.z + (tz - camT.z) * k); }
-  cam.position.set(camT.x, camT.y + dist * Math.sin(PITCH), camT.z + dist * Math.cos(PITCH)); cam.lookAt(camT.x, camT.y, camT.z); cam.updateMatrixWorld();
+  cam.position.set(camT.x, camT.y + dist * Math.sin(pitch), camT.z + dist * Math.cos(pitch)); cam.lookAt(camT.x, camT.y, camT.z); cam.updateMatrixWorld();
   cam.setViewOffset(W, H, 0, (B.band || 0) / 2, W, H);  // 아래 기술 칸 띠만큼 그림을 위로 올린다(화면 행렬 proj도 같이 따라간다)
   const L = TIMES[timeOf()], dv = new T.Vector3(...L.sun).normalize(); sun.target.position.set(camT.x, 0, camT.z - dist * .3); sun.position.copy(sun.target.position).addScaledVector(dv, 1200);
   const sc = sun.shadow.camera, half = dist * 1.4; sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.near = 200; sc.far = 2600; sc.updateProjectionMatrix();
@@ -1528,9 +1566,10 @@ function renderBattle(B) {
   resize();setMap(display);
   if(!ground||ground.userData.map!==display||ground.parent!==scene){curMap=null;setMap(display);}
   placeCamBattle(B, dt); foreground(); syncBattle(B); light();
-  if(woodland(display))clearSight(propG,p,cam,ZS,false);
+  airAt(display,p,B.t);breeze(B.t,p,ZS);
   drawFrost(B.frost,B.frostTime,null,a=>battlePoint(a.x,a.y));
   const living=B.actors.filter(a=>!a.dead).map(a=>battlePoint(a.x,a.y));
+  if(!display.room&&display.id!=='world')clearSight(propG,living,cam,ZS,true);
   for(const obj of propG.children){
     const u=obj.userData,s=u.s;if(!s||s.flat)continue;
     const spec=STAMPS[s.name];if(!spec)continue;

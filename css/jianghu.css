@@ -1,0 +1,45 @@
+/* 강호 산수와 녹청색 옻칠, 금박 테두리 */
+:root{--lacquer:#102321;--foil:#daba7f;--ivory:#fff3d8}
+#title{
+  background:linear-gradient(90deg,#061512ef,#071a18b0 25%,transparent 58%),url(../assets/hd2d/landscape/jianghu.webp) center / cover;
+  align-items:flex-start;padding-left:108px;text-shadow:0 2px 5px #050f0b;
+}
+#title .logo{
+  font:900 102px/1.17 "Noto Serif CJK KR","Nanum Myeongjo","Batang",serif;
+  letter-spacing:.04em;color:var(--ivory);text-shadow:0 4px 14px #060c0b;
+}
+#title .han{
+  position:absolute;top:calc(50% - 265px);left:442px;writing-mode:vertical-rl;
+  color:#fff1c4;background:#a03122;border:1px solid #ffca9d;padding:6px 4px 0;margin:0;
+  letter-spacing:.3em;font:600 17px/1.1 serif;transform:rotate(3deg);text-shadow:none;
+}
+#title .sub{font-size:16px;letter-spacing:.05em;color:#f6ddb3;margin:12px 0 38px}
+#title .col{width:322px;gap:9px}
+#title .btn,#hud .mini .btn,#dialog .choices .btn,#hud .goal,#hud .talkhint,#hud .tut{
+  color:var(--ivory);background:linear-gradient(100deg,#0c2221f5,#192b28d9);
+  border:1px solid #c5ae7b99;box-shadow:0 3px 12px #07131140,inset 0 0 0 2px #11242180;
+}
+#title .btn{position:relative;text-align:left;font-size:17px;padding:12px 24px 12px 46px;letter-spacing:.08em;transition:background .16s}
+#title .btn::before{content:'';position:absolute;width:6px;height:6px;left:21px;top:calc(50% - 4px);border:1px solid var(--foil);transform:rotate(45deg)}
+#title .btn.pri{background:linear-gradient(95deg,#872f23,#692619df);border-color:var(--foil)}
+#title .btn.pri::before{background:var(--foil)}
+#title .btn:enabled:hover,#hud .mini .btn:hover,#dialog .choices .btn.on,#dialog .choices .btn:hover{background:#345549;color:white;border-color:#fff1c4}
+#title .btn:focus-visible,#dialog .choices .btn.on{outline:1px solid #f6ce7d;outline-offset:2px}
+#title .foot{font-size:12px;color:#fff9e4;text-shadow:0 1px 4px black}
+#hud .goal{border-left:3px solid var(--foil)}
+#hud .goal b,#dialog .who,#hud .sk .ky{color:#ffe1a0}
+#hud .place,#hud .keys{background:linear-gradient(90deg,transparent,#0b1919cf 16%,#0b1919cf 84%,transparent);padding:8px 30px}
+#hud .place{letter-spacing:.14em}
+#hud .keys{left:0;opacity:1;font-size:14px}
+#mm,#hud .skills .sk,#hud .bar{border:1px solid var(--foil);box-shadow:0 0 0 2px #10201be0,0 4px 10px #060c0b66}
+#hud .skills .sk{background:radial-gradient(#25413c,#0a1918)}
+#hud .sk .ky{background:#0b1617e3}
+#hud .bar:not(.mp):not(.pos) i.val{background:linear-gradient(#e37955,#bd453a 42%,#952e21)}
+#hud .bar.mp i.val{background:linear-gradient(#78dbdc,#167f95)}
+.menu{background:radial-gradient(#11272291,#050e0edb)}
+.pane,.result{border:2px solid var(--foil);box-shadow:0 0 0 5px var(--lacquer),0 12px 40px #0008;background:linear-gradient(120deg,#faf1dc,#ebdbba)}
+.pane .tabs{background:var(--lacquer)}
+.pane .tabs button:not(.x):not(.on){background:#243c36;color:var(--ivory)}
+.pane .tabs button:not(.x):hover{color:#ffe09d;background:#37564c}
+#dialog .box{background:linear-gradient(90deg,transparent,#091c1adc 12%,#091c1adc 88%,transparent)}
+#dialog .who::after{background:linear-gradient(90deg,transparent,var(--foil),transparent)}

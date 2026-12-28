@@ -1,3 +1,4 @@
+import {province} from './provinces.js';
 import {assetImage} from '../asset-loader.js';
 import {hashLand} from '../landscape.js';
 
@@ -42,22 +43,24 @@ function tuft(T,flower){
 }
 
 export function plantMeadow(T,group,map,land,height,zs){
-  if(!woodland(map)||!land)return;
+  const style=province(map);
+  if(!style.grass||map.live||map.win)return;
   if(map.id==='valley')stoneGarden(T,group,map,height,zs);
   feet.value??=new T.Vector2();
   const patches=new Map(),tmp=new T.Object3D();
   for(let j=0;j<map.h;j++)for(let i=0;i<map.w;i++){
     if(map.g[j][i]!==0)continue;
     const seed=j*map.w+i;
-    for(let k=0;k<18;k++){
+    for(let k=0;k<style.grass;k++){
       const rand=s=>hashLand(seed,k,s),x=(i+rand(1))*16,y=(j+rand(2))*16;
-      if(land.shore(x/16,y/16)<.28)continue;
+      if(land&&land.shore(x/16,y/16)<.28)continue;
+      if(!style.wilderness && (map.stair?.[i+','+j] || map.blocked?.(x,y)))continue;
       const path=map.id==='valley'?Math.min(1,Math.abs(x-207-9*Math.sin(y*.043))/19):1;
-      const size=(.52+.75*rand(3))*(.84+.2*Math.sin(x*.11+y*.06))*(.2+.8*path);
+      const size=(style.wilderness?1:.57)*(.52+.75*rand(3))*(.84+.2*Math.sin(x*.11+y*.06))*(.2+.8*path);
       if(size<.32)continue;
       tmp.position.set(x,height(map,x,y),y*zs);tmp.rotation.y=rand(4)*1.3-.65;
       tmp.scale.set(1.2,size,1.2);tmp.updateMatrix();
-      const flower=rand(5)<.055;
+      const flower=style.row!==3&&rand(5)<.055;
       const key=flower?'flower':Math.floor(i/6)+','+Math.floor(j/6);
       if(!patches.has(key))patches.set(key,[]);
       patches.get(key).push(tmp.matrix.clone());
@@ -67,6 +70,9 @@ export function plantMeadow(T,group,map,land,height,zs){
     const i=key==='flower';
     if(!arr.length)return;
     const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+    if(style.row===2)mat.color.setRGB(.8,1.05,2.8);
+    if(style.row===3)mat.color.setRGB(1.5,.76,.54);
+    if(style.kind==='plum')mat.color.setRGB(1.32,.81,.64);
     mat.onBeforeCompile=s=>{
       Object.assign(s.uniforms,{wind,feet});
       s.vertexShader='uniform float wind;uniform vec2 feet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -87,41 +93,49 @@ export function plantMeadow(T,group,map,land,height,zs){
 }
 
 // Move the far ridge a fraction of the camera travel, keeping a real gap to the near trees.
-let ridge;
+const ridges=new Map();
 export function skyline(T,scene,cam,m,show,light){
-  if(ridge)ridge.visible=false;
-  if(!show||!woodland(m))return;
+  for(const o of ridges.values())o.visible=false;
+  const {row,world,room}=province(m);
+  if(!show||world||room)return;
+  let ridge=ridges.get(row);
   if(!ridge){
     const mat=new T.MeshBasicMaterial({fog:false});
     ridge=new T.Mesh(new T.PlaneGeometry(1,1),mat);
-    ridge.visible=false;ridge.name='jade-summits';scene.add(ridge);
-    assetImage('assets/hd2d/landscape/jade-summits.webp').then(img=>{
-      const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
-      mat.map=tex;mat.needsUpdate=true;
+    ridge.visible=false;ridge.name='skyline-'+row;scene.add(ridge);
+    ridges.set(row,ridge);
+    assetImage('assets/hd2d/landscape/'+(row<0?'jade-summits':'provinces')+'.webp').then(img=>{
+      const tex=new T.Texture(img);tex.colorSpace=T.SRGBColorSpace;
+      if(row>=0){tex.repeat.y=.24;tex.offset.y=(3-row)*.25+.005;}
+      tex.needsUpdate=true;mat.map=tex;mat.needsUpdate=true;
     }).catch(()=>{});
   }
   if(!ridge.material.map)return;
   ridge.visible=true;
   const distance=Math.max(80,cam.position.z+24);
-  ridge.scale.set(distance*1.55,distance*.74,1);
-  ridge.position.set(cam.position.x*.92+m.w*.64,cam.position.y-.115*distance,-24);
-  ridge.material.color.setRGB(1,1,1).lerp(new T.Color(0x496394),Math.min(1,light.lamp));
+  ridge.scale.set(distance*1.67,distance*(row<0?.74:.48),1);
+  ridge.position.set(cam.position.x*.92+m.w*.64,cam.position.y-(row<0?.115:.12)*distance,-24);
+  ridge.material.color.setRGB(.92,.94,.92).lerp(new T.Color(0x496394),Math.min(1,light.lamp));
 }
 
 // Hide individual trees between the lens and hero, preserving the shared source mesh.
-export function clearSight(group,p,cam,zs,enabled){
+export function clearSight(group,targets,cam,zs,enabled){
+  const people=Array.isArray(targets)?targets:[targets];
   for(const o of group.children){
-    if(!o.isInstancedMesh||!o.name.startsWith('grove-'))continue;
-    if(!enabled&&!o.userData.originals)continue;
-    const from=o.userData.originals??=o.instanceMatrix.array.slice(),to=o.instanceMatrix.array;
+    const roots=o.userData.roots;
+    if(!o.isInstancedMesh||!roots)continue;
+    const to=o.instanceMatrix.array;
     let dirty=false;
     for(let k=0;k<to.length;k+=16){
-      const z=from[k+14],t=(z-p.y*zs)/Math.max(1,cam.position.z-p.y*zs);
-      const across=Math.abs(from[k+12]-p.x-(cam.position.x-p.x)*t);
-      const size=Math.hypot(from[k+4],from[k+5],from[k+6]);
-      const hide=enabled&&size>16&&t>0&&t<1.2&&across<size*.61+5;
+      const root=roots[k/16],size=root.h;
+      const hide=enabled&&size>16&&people.some(p=>{
+        const t=(root.z-p.y*zs)/Math.max(1,cam.position.z-p.y*zs);
+        const across=Math.abs(root.x-p.x-(cam.position.x-p.x)*t);
+        return t>0&&t<1.2&&across<size*.61+5;
+      });
       const dy=hide?-2*size:0;
-      if(Math.abs(to[k+13]-from[k+13]-dy)>.001){to[k+13]=from[k+13]+dy;dirty=true;}
+      const delta=dy-(root.shift||0);
+      if(delta){to[k+13]+=delta;root.shift=dy;dirty=true;}
     }
     if(dirty)o.instanceMatrix.needsUpdate=true;
   }

@@ -26,14 +26,15 @@ export function groveBatches(T,map,library,heightAt,hs,zs,plumLibrary,plumTextur
       const size=height*(.93+.15*r);dummy.position.set(x,heightAt(map,x,y)-.28,y*zs);
       dummy.rotation.set(0,r*6.283,0);dummy.scale.set(size,size*hs,size*zs);dummy.updateMatrix();
       if(!meshes.has(src))meshes.set(src,[]);
-      meshes.get(src).push(dummy.matrix.clone().multiply(src.matrixWorld));return true;
+      // Keep world roots separately. Imported mesh matrices include the artist's pivot and unit scale.
+      meshes.get(src).push({matrix:dummy.matrix.clone().multiply(src.matrixWorld),x,z:y*zs,h:size*hs});return true;
     },
     finish(group){
       plum?.finish(group);
-      for(const [src,matrices] of meshes){
-        const mesh=new T.InstancedMesh(src.geometry,src.material,matrices.length);
-        matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();
-        mesh.name='grove-'+(src.parent?.name||src.name);mesh.userData={deco:true,shared:true};mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
+      for(const [src,items] of meshes){
+        const mesh=new T.InstancedMesh(src.geometry,src.material,items.length);
+        items.forEach((item,i)=>mesh.setMatrixAt(i,item.matrix));mesh.computeBoundingSphere();
+        mesh.name='grove-'+(src.parent?.name||src.name);mesh.userData={deco:true,shared:true,roots:items.map(({x,z,h})=>({x,z,h}))};mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
       }
     }
   };
