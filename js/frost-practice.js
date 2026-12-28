@@ -2,11 +2,15 @@ import {G, $, Input, Keys, Sound, clamp} from './core.js';
 import {newState} from './state.js';
 
 // Use the regular field, camera and fixed simulation step. No quests, saves or rewards.
+const guards=[
+  ['mob_assassin','sabre'],['mob_cult','spear'],['mob_bandit','blade'],
+  ['mob_archer','bow'],['mob_brute','glaive'],['mob_pirate','sword']
+];
 export async function practice(replay){
   const f=G.field,p=f.p,hd=G.hd;
   G.noSave=true;G.scene='field';G.S=newState('낭인','BlueSamurai','m','normal');
   hd.opt.time='day';f.noBgm=true;f.load('valley',13,19,1);
-  await f.peopleReady;await hd.prepareCombat(['type_BlueSamurai']);
+  await f.peopleReady;await hd.prepareCombat(['type_BlueSamurai',...guards.map(g=>g[0])]);
   f.animals=[];f.npcs=[];f.spots=[];f.roam=[];
   $('#screen').innerHTML='';
   const hud=$('#hud');
@@ -21,12 +25,12 @@ export async function practice(replay){
   let release=-1,lock=0,request=0,start,next,focus=null;
   function setAuto(value){
     mode.auto=value;auto.textContent=value?'직접 조작':'시연 재생';
-    guide.textContent=value?'자동 시연 중 · 이동하거나 무공을 누르면 직접 조작합니다':G.touch?'왼쪽으로 이동 · 정령을 눌러 조준':'WASD 이동　·　정령 클릭 또는 '+Keys.label('s0')+' 빙백신장　·　'+Keys.label('s1')+' 빙하세계';
+    guide.textContent=value?'자동 시연 중 · 이동하거나 무공을 누르면 직접 조작합니다':G.touch?'왼쪽으로 이동 · 무사를 눌러 조준':'WASD 이동　·　무사 클릭 또는 '+Keys.label('s0')+' 빙백신장　·　'+Keys.label('s1')+' 빙하세계';
   }
   function reset(){
     Object.assign(p,{x:208,y:310,dir:1,walk:0});hd.resetCam();
     mode.events=[];mode.hits=0;release=-1;p.castPose=null;start=f.t;next=0;lock=0;focus=null;
-    mode.targets=[[-8,222],[25,205],[-45,194],[3,175],[57,176],[-25,156]].map(([x,y])=>({x:208+x,y,cx:208+x,cy:y,frozen:0}));
+    mode.targets=[[-8,222],[25,205],[-45,194],[3,175],[57,176],[-25,156]].map(([x,y],i)=>({id:guards[i][0],gear:guards[i][1],x:208+x,y,cx:208+x,cy:y,frozen:0}));
     setAuto(mode.auto);
   }
   reset();
@@ -38,7 +42,7 @@ export async function practice(replay){
     const b=$('#stage').getBoundingClientRect(),mx=(e.clientX-b.left)*1280/b.width,my=(e.clientY-b.top)*720/b.height;
     let best=Infinity;
     for(const a of mode.targets){
-      const [x,y]=hd.proj(a.x,a.y,5),d=Math.hypot(x-mx,y-my);
+      const [x,y]=hd.proj(a.x,a.y,8),d=Math.hypot(x-mx,y-my);
       if(d<best){best=d;focus=a;}
     }
     request=1;
@@ -49,7 +53,7 @@ export async function practice(replay){
     list.sort((a,b)=>distance(a)-distance(b));
     const aim=focus&&list.includes(focus)?focus:list.find(a=>!a.frozen)||list[0];
     focus=null;
-    if(!aim){move.textContent='정령에게 가까이 다가가세요';lock=.4;return;}
+    if(!aim){move.textContent='무사에게 가까이 다가가세요';lock=.4;return;}
     const dx=aim.x-p.x,dy=aim.y-p.y;
     p.dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy>0?0:1;
     lock=wide?2.3:1.15;
@@ -103,7 +107,7 @@ export async function practice(replay){
     ctx.clearRect(0,0,1280,720);hd.render(f);
     const aim=mode.targets.filter(a=>a.y<p.y&&!a.frozen).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
     if(!aim)return;
-    const [x,y]=hd.proj(aim.x,aim.y,5);
+    const [x,y]=hd.proj(aim.x,aim.y,9);
     ctx.save();ctx.translate(x,y);ctx.strokeStyle='#fff7be';ctx.shadowColor='#162320';ctx.shadowBlur=3;ctx.lineWidth=2;
     for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(0,21);ctx.stroke();}
     ctx.restore();

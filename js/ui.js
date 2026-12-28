@@ -24,13 +24,7 @@ import { CLANS, SAPA, clansWon } from './clandata.js';
 
 function titleBg(c) {
   c.setTransform(1, 0, 0, 1, 0, 0);
-  // 도트 그림을 먼저 깔고, 일러스트가 도착하면 천천히 겹친다
-  const pic = ART.get('cg_title'); if (pic && !titleBg.t0) titleBg.t0 = performance.now();
-  if (IMG['ui/title'] || pic) { if (IMG['ui/title']) c.drawImage(IMG['ui/title'], 0, 0, 1280, 720); if (pic) { c.globalAlpha = Math.min(1, (performance.now() - titleBg.t0) / 900); const s = Math.max(1280 / pic.width, 720 / pic.height), w = pic.width * s, h = pic.height * s; c.drawImage(pic, (1280 - w) / 2, (720 - h) / 2, w, h); c.globalAlpha = 1; } const v = c.createLinearGradient(0, 0, 0, 720); v.addColorStop(0, 'rgba(10,8,6,.35)'); v.addColorStop(.45, 'rgba(10,8,6,.1)'); v.addColorStop(1, 'rgba(10,8,6,.55)'); c.fillStyle = v; c.fillRect(0, 0, 1280, 720); return; }
-  const g = c.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, '#1b2348'); g.addColorStop(.62, '#4b3560'); g.addColorStop(1, '#c0694a'); c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
-  c.fillStyle = '#f7eecb'; c.beginPath(); c.arc(960, 170, 76, 0, 7); c.fill(); c.fillStyle = 'rgba(247,238,203,.12)'; c.beginPath(); c.arc(960, 170, 120, 0, 7); c.fill();
-  const hill = (b, a, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 720); for (let x = 0; x <= 1280; x += 40) c.lineTo(x, b + Math.sin(x * .006 + a) * 50 + Math.sin(x * .017 + a * 2) * 20); c.lineTo(1280, 720); c.fill(); };
-  hill(500, 1, '#3a2b52'); hill(570, 2.6, '#2a2038'); hill(650, 4, '#17121f');
+  c.fillStyle = '#102321'; c.fillRect(0, 0, 1280, 720);
 }
 export function showTitle() {
   G.scene = 'title'; G.bgDraw = titleBg; $('#hud').innerHTML = '';
@@ -383,7 +377,7 @@ function tabSet(B) {
     d.innerHTML = `<b style="font-weight:400">화면</b> <span id="hdFps" style="opacity:.75;margin-left:8px"></span>`
       + row('보기', 'view', [['hd', '새 화면'], ['2d', '옛 2D']], H.off ? '2d' : 'hd')
       + row('화질', 'fx', [['auto', '자동'], ['low', '낮음'], ['mid', '보통'], ['high', '높음']], H.opt.fx)
-      + row('숲길 시점', 'overview', [[0, '후방'], [1, '높게']], H.opt.overview ?? 0)
+      + row('시점', 'overview', [[0, '가까이'], [1, '높게']], H.opt.overview ?? 0)
       + row('전투', 'battle3d', [[1, '새 화면'], [0, '옛 2D']], H.opt.battle3d ?? 1)
       + row('빛', 'time', [['auto', '게임대로'], ['morning', '아침'], ['day', '낮'], ['evening', '저녁'], ['night', '밤']], H.opt.time)
       + `<div class="hint" style="margin-top:4px">자동은 보통으로 시작해 느리면 낮음으로 내립니다. 낮음·보통·높음을 고르면 고른 그대로 둡니다.</div>`;

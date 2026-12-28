@@ -36,27 +36,6 @@ function seal(T){
   return new T.CanvasTexture(c);
 }
 
-function spriteSpirit(T){
-  const group=new T.Group(),ball=new T.SphereGeometry(1,20,14);
-  function part(color,x,y,z,w,h,d,tilt=0){
-    const mat=new T.MeshPhongMaterial({color,shininess:46,specular:0x9fcfbe});
-    const o=new T.Mesh(ball,mat);o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=tilt;
-    o.castShadow=true;group.add(o);return o;
-  }
-  part(0x188577,0,0,0,5.7,4.9,4.4);
-  part(0x97efd0,0,-1.24,2.1,4.6,3,2.28);
-  for(const s of [-1,1]){
-    part(0x27543a,s*2.5,4.5,0,1.4,3.5,.93,-s*1.07);
-    part(0xa7cf4a,s*2.2,5.2,.3,1.16,3.1,.79,-s*.93);
-    part(0x0d2536,s*1.8,.07,4.03,.64,1.1,.49);
-    part(0xffffff,s*1.8-.16,.51,4.49,.21,.25,.13).material.emissive.setHex(0xffffff);
-    part(0xf4bb71,s*3.03,-.85,3.6,.54,.29,.27);
-    part(0x168c7c,s*3,-3,0,1.95,1.9,2);
-  }
-  part(0x144740,0,-1.17,4.34,.47,.32,.25);
-  return group;
-}
-
 export function makeFrost(T,scene,zs){
   const root=new T.Group();scene.add(root);
   const shard=new T.InstancedMesh(prism(T),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),800);
@@ -66,7 +45,7 @@ export function makeFrost(T,scene,zs){
   }),144);
   emblem.frustumCulled=false;root.add(emblem);
   const flash=new T.PointLight(0x50dfff,0,65,1.65);root.add(flash);
-  const tmp=new T.Object3D(),spirits=[],tint=new T.Color();
+  const tmp=new T.Object3D(),tint=new T.Color();
   function put(o,x,y,z,w,h,d,rx,ry,rz){
     if(o.count>=o.instanceMatrix.count)return;
     tmp.position.set(x,y,z);tmp.rotation.set(rx,ry,rz);tmp.scale.set(w,h,d);
@@ -76,14 +55,6 @@ export function makeFrost(T,scene,zs){
     root.visible=!!(events?.length||targets?.length);
     if(!root.visible)return;
     shard.count=emblem.count=0;flash.intensity=0;
-    for(const o of spirits)o.visible=false;
-    targets?.forEach((a,i)=>{
-      if(!spirits.length){spirits.push(spriteSpirit(T));root.add(spirits[0]);}
-      if(!spirits[i]){spirits[i]=spirits[0].clone();root.add(spirits[i]);}
-      const o=spirits[i],rise=a.frozen>0?0:Math.max(0,Math.sin(now*3+i*2.3));
-      o.visible=true;o.position.set(a.x,ground(a.x,a.y)+5+rise*2,a.y*zs);
-      o.rotation.y=.24*Math.sin(i+now*.6);o.scale.y=1+rise*.07;
-    });
     for(const event of events||[]){
       const age=now-event.at;
       if(age<0||age>event.hold+.52)continue;
@@ -99,7 +70,7 @@ export function makeFrost(T,scene,zs){
       const count=event.trail?3:12;
       for(let i=0;i<count;i++){
         const a=i*2.4,radius=(event.trail?1.5:5.3)*s,dx=Math.sin(a),dz=Math.cos(a);
-        const h=(event.trail?4:12+5*Math.cos(i*17.3)-dz*4)*s*grow*(1-clamp(burst*4));
+        const h=(event.trail?5:16+5*Math.cos(i*17.3)-dz*4)*s*grow*(1-clamp(burst*4));
         const w=(event.trail?.83:2.55)*s*power;
         if(h>.01)put(shard,x+dx*radius,b-.25,z+dz*radius,w,h,w,dz*.38,a,-dx*.39);
       }

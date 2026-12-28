@@ -40,12 +40,12 @@ export function plumInstances(T,map,library,tex,heightAt,hs,zs){
         const node=source[i],src=node.isMesh?node:node.children.find(q=>q.isMesh);
         const batch=new T.InstancedMesh(src.geometry,material.m,items.length);
         batch.name='painted-flowering-plum-'+i;batch.customDepthMaterial=material.d;batch.castShadow=batch.receiveShadow=true;
-        batch.userData={shared:true,deco:true};let lastYaw=Infinity;
+        batch.userData={shared:true,deco:true,roots:items};let lastYaw=Infinity;
         function orient(yaw){
           if(Math.abs(yaw-lastYaw)<.002)return;
           lastYaw=yaw;
           for(const [j,o] of items.entries()){
-            dummy.position.set(o.x,o.y,o.z);dummy.rotation.set(0,yaw,0);
+            dummy.position.set(o.x,o.y+(o.shift||0),o.z);dummy.rotation.set(0,yaw,0);
             dummy.scale.set(o.h,o.h*hs,o.h*zs);dummy.updateMatrix();batch.setMatrixAt(j,dummy.matrix.clone().multiply(src.matrixWorld));
           }
           batch.instanceMatrix.needsUpdate=true;

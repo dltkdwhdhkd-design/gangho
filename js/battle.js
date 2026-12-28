@@ -1,3 +1,5 @@
+import {strike,impact,tickInk,drawInk} from './technique-ink.js';
+import {attire,beasts,drawBeast,prepareBeasts} from './hd2d/foe-art.js';
 import { awardStudy, heartStrength } from './martial-study.js';
 import { recordPractice, finishStudy, parryWindow, basicMpReturn, defenseFactor, skillCost, skillCooldown, skillPower } from './training.js';
 import { fighterEquipment, armedStats } from './combat-loadout.js';
@@ -44,7 +46,8 @@ class Actor {
 
 export class Battle {
   constructor(cfg) {
-    this.cfg = cfg; this.t = 0; this.actors = []; this.fx = []; this.proj = []; this.zones = []; this.nums = []; this.teles = []; this.parts = [];
+    if(cfg.foes.some(id=>beasts[id]))prepareBeasts();
+    this.cfg = cfg; this.t = 0; this.actors = []; this.fx = []; this.proj = []; this.zones = []; this.nums = []; this.teles = []; this.parts = []; this.ink = [];
     this.stop = 0; this.shakeT = 0; this.shakeA = 0; this.ended = false; this.endT = 0; this.outcome = null; this.cam = { x: 0, y: 0 }; this.pending = []; this.cut = null; this.introT = cfg.noIntro ? 0 : 1.05; this.spawnQ = [];
     const native=!!G.hd?.battleOk?.();
     this.trialLog=cfg.shadow?{blocks:0,parries:0,hits:0,hitBy:{}}:null;
@@ -278,6 +281,7 @@ export class Battle {
   melee(a, h, sk) {
     const ca = Math.cos((h.a || 0) * D2R);
     if (a.isPlayer && sk && sk.basic && this.b.reach) { const q = 1 + this.b.reach / 100; h = { ...h, r: h.r && h.r * q, len: h.len && h.len * q }; }
+    strike(this,a,h,sk);
     for (const o of this.foes(a)) {
       if (o.iframe > 0) continue;
       let x = o.x - a.x, y = (o.y - 3) - (a.y - 3), inside = false; const pad = o.r;
@@ -319,6 +323,7 @@ export class Battle {
       if (o.guardT < parryWindow(isP ? this.b : {}) || moon) return this.parry(o, src, proj);
       if (!isP && o.realm >= 3) { o.guardAI = Math.min(o.guardAI, .15); o.counterNext = 1; }  // 막고 곧바로 되받아친다
       if (isP && this.trialLog) this.trialLog.blocks++;
+      impact(this,src,o,sk,'block');
       const bd = this.calc(src, o, h, sk) * .22; o.hp -= bd; o.mp = Math.max(0, o.mp - bd * .4); this.num(o.x, o.y - 16, Math.round(bd), '#bbb', .8); Sound.sfx('mini', .8); this.addFx('spark', o.x + nx * -6, o.y - 6, .5);
       o.kx = nx * 40; o.ky = ny * 40; o.kT = .1;
       if (isP && this.b.guardMp) o.mp=Math.min(o.maxMp,o.mp+this.b.guardMp);
@@ -339,6 +344,7 @@ export class Battle {
     if (o.dmgIn) dmg *= o.dmgIn;  // 경지 차이(호신강기)
     dmg = Math.max(1, Math.round(dmg)); o.hp -= dmg; o.flash = .1;
     this.num(o.x + rnd(-4, 4), o.y - 16, dmg, crit ? '#ffd23c' : isP ? '#ff7a6a' : '#fff', crit ? 1.35 : 1);
+    impact(this,src,o,sk,crit || h.mul >= 2.5 ? 'heavy' : 'light',proj?.st);
     this.addFx('spark', o.x - nx * 2, o.y - 7, .55); if (!src.mon || sk) BF.impact(this, (proj && proj.st) || src.fxSt || 'steel', o, nx, ny, (h.mul || 1) >= 2.5 || crit);
     Sound.sfx(rint(0, 1) ? 'hit' : 'hit2', .8);
     if (src.isPlayer) {
@@ -396,6 +402,7 @@ export class Battle {
     return src.atk * m * defenseFactor(o.def) * rnd(.93, 1.07);
   }
   parry(o, src, proj) {
+    impact(this,src,o,null,'parry');
     this.addFx('ringw', o.x, o.y - 7, 1.2); Sound.sfx('sword2'); Sound.sfx('power1', .5); this.stop = .12; this.shake(2);
     this.say(o, '튕겨내기!', '#ffe9a8'); o.iframe = .25;
     if (!o.isPlayer && o.realm >= 3) { o.guardAI = Math.min(o.guardAI || 0, .08); o.counterNext = 1; }
@@ -491,6 +498,7 @@ export class Battle {
       z.left -= dt;
       if (z.left <= 0) {
         if (z.sfx) Sound.sfx(z.sfx, .7);
+        strike(this,z.owner,{shape:'circle',r:z.r},z.sk,z.x,z.y);
         this.addFx(z.fx || 'ring', z.x, z.y - 6, z.r / 14); this.shake(1.5); BF.burstAt(this, BF.styleOf(z.owner, z.sk), z.x, z.y, z.r);
         for (const o of this.actors) if (o.team !== z.team && !o.dead && o.iframe <= 0 && hyp(o.x - z.x, o.y - z.y) < z.r + o.r) this.applyHit(z.owner, o, z.h, z.sk);
       }
@@ -500,6 +508,7 @@ export class Battle {
     this.teles = this.teles.filter(t => t.left > 0);
   }
   tickFx(dt) {
+    tickInk(this,dt);
     for (const f of this.fx) f.t += dt; BF.tick(this, dt); if (this.slowT > 0) this.slowT -= dt;
     this.fx = this.fx.filter(f => f.t < f.dur);
     for (const n of this.nums) { n.t += dt; n.y -= 22 * dt * (1 - n.t); }
@@ -593,6 +602,7 @@ export class Battle {
     for (const p of this.proj) { put(p.x, p.y); this.drawProj(c, p); }
     for (const f of this.fx) { put(f.x, f.y); this.drawFx(c, f); }
     BF.draw(c, this, false, 0, 0, this.proj.filter(p => VEC.has(p.img) || p.st && (p.img === 'p_energy' || p.img === 'p_bigenergy')), (x, p) => this.drawProj(x, p, true), M);
+    drawInk(c,this,M);
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (this.flashT > 0) { c.globalAlpha = this.flashT / .16 * .4; c.fillStyle = this.flashC || '#fff'; c.fillRect(0, 0, 1280, 720); c.globalAlpha = 1; }
     c.save(); c.textAlign = 'center';
@@ -628,6 +638,7 @@ export class Battle {
     for (const p of this.proj) this.drawProj(c, p);
     for (const f of this.fx) this.drawFx(c, f);
     BF.draw(c, this, false, ox, oy, this.proj.filter(p => VEC.has(p.img) || p.st && (p.img === 'p_energy' || p.img === 'p_bigenergy')), (x, p) => this.drawProj(x, p, true));
+    drawInk(c,this);
     c.restore();
     if (this.flashT > 0) { c.globalAlpha = this.flashT / .16 * .4; c.fillStyle = this.flashC || '#fff'; c.fillRect(0, 0, 1280, 720); c.globalAlpha = 1; }
     // 숫자는 고해상도로
@@ -696,7 +707,7 @@ export class Battle {
     };
     if (a.isPlayer || a.def_?.mirrorWeapon) return (a.hdIm = key({ me: 1 }));
     const id = a.id || '', b = id.replace(/^(pty_|spar_|fan_|gr_)/, '').replace(/_(ally|foe|spar|rival|final|elite)$/, ''), fm = /^(?:fd|sga|sgn)_([a-z]+)/.exec(id), al = fm && G.free?.fac?.(fm[1])?.align;
-    return (a.hdIm = key({ id, uniform:a.def_?.uniform, keys: [a.def_?.artId, a.def_?.pk, b, b === 'baek' && 'baekrang', MOB[b] || MOB[a.spr], al && MOB[al]], spr: a.spr }));
+    return (a.hdIm = key({ id, uniform:a.def_?.uniform, keys: [a.def_?.artId, a.def_?.pk, b, attire(id), b === 'baek' && 'baekrang', MOB[b] || MOB[a.spr], al && MOB[al]], spr: a.spr }));
   }
   // 동작 칸은 무기에 맞는 것을 쓴다. 주인공의 칸은 다섯 장이다: 검(me_act: 철검·군도·청강검·월영검·송문고검), 맨손(me_unarmed: 권대·철권갑·호조수투·금강권갑),
   // 큰 칼(me_blade: 박도·귀면도·환두대도·청룡언월도), 창(me_spear), 봉(me_staff: 목검·걸레 자루). 그 무기의 칸이 아직 안 읽혔으면 전처럼 서 있는 그림을 기울이고 무기를 휘두른다.
@@ -730,6 +741,7 @@ export class Battle {
     c.translate(x + ox, y); c.rotate(rot); c.scale(sx, sy); c.translate(-x, -y);
   }
   sprite(c, a, x, y, _, face, white) {
+    if(drawBeast(c,a,x,y,white))return;
     const s = a.scale || 1;
     const hd = !a.def_?.stamp && !a.big && this.hdOf(a);
     if (hd && a.nativeKey) {
