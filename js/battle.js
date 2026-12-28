@@ -106,6 +106,10 @@ export class Battle {
       for (const a of this.actors) if (a !== p && !a.dead && !a.dummy) this.ai(a, dt);
     }
     const wd = this.slowT > 0 ? dt * .45 : dt;  // 절초 뒤 잠깐 느리게
+    if(this.frost?.length){
+      this.frostTime+=wd;
+      this.frost=this.frost.filter(e=>this.frostTime-e.at<e.hold+.53);
+    }
     for (const a of this.actors) this.tickActor(a, wd);
     this.separate();
     this.tickProj(wd); this.tickZones(wd); this.tickFx(dt);
@@ -357,7 +361,12 @@ export class Battle {
       if (o.poise > 0) stagger = false;
       else if (o.maxPoise < 9000) { o.poise = o.maxPoise; o.st = 'stun'; o.stT = 1.5; o.stagger = 1.5; o.sk = null; stagger = false; this.say(o, '자세 무너짐!', '#ffd23c'); this.shake(3); Sound.sfx('boom2'); this.teles = this.teles.filter(t => t.owner !== o); }
     }
-    if (stagger) { const rs = o.rStun || 1, rk = o.rKb || 1; o.st = 'stun'; o.stT = (h.stun || .25) * rs; o.sk = null; o.mv = null; o.rush = null; o.vx = o.vy = 0; o.kx = nx * (h.kb || 20) * 2.4 * rk; o.ky = ny * (h.kb || 20) * 2.4 * rk; o.kT = .16; this.teles = this.teles.filter(t => t.owner !== o); }
+    const freeze=stagger&&(sk?.id==='x_bukhae2'||sk?.id==='x_bukhae3');
+    if(freeze){
+      this.frostTime??=0;
+      (this.frost??=[]).push({target:o,at:this.frostTime,hold:(h.stun||.25)*(o.rStun||1),size:sk.ult?1.35:1});
+    }
+    if (stagger) { const rs = o.rStun || 1, rk = freeze ? 0 : o.rKb || 1; o.st = 'stun'; o.stT = (h.stun || .25) * rs; o.sk = null; o.mv = null; o.rush = null; o.vx = o.vy = 0; o.kx = nx * (h.kb || 20) * 2.4 * rk; o.ky = ny * (h.kb || 20) * 2.4 * rk; o.kT = .16; this.teles = this.teles.filter(t => t.owner !== o); }
     this.stop = Math.max(this.stop, (h.mul || 1) > 2 ? .09 : .045);
     if (isP) { this.shake(2); o.iframe = Math.max(o.iframe, .3); }
     if ((h.mul || 1) >= 3) this.shake(3);

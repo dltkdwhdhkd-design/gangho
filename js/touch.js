@@ -15,6 +15,7 @@ export function initTouch() {
   G.touchB = [btn('평타', 'atk', 30, 30, 'bt'), btn('경공', 'dash', 140, 26, 'bt s'), btn('막기', 'guard', 30, 140, 'bt s'), btn('U', 's0', 228, 40, 'bt s'), btn('I', 's1', 228, 124, 'bt s'), btn('O', 's2', 140, 110, 'bt s'), btn('P', 's3', 118, 194, 'bt s'), btn('약', 'potion', 30, 226, 'bt s')];
   G.touchF = [btn('대화', 'ok', 40, 60), btn('활', 'atk', 150, 40, 's'), btn('꾸미기', 'decor', 40, 170, 's'), btn('경공', 'frun', 150, 140, 's'), btn('공격', 'atk', 250, 60, 's')];
   setInterval(() => {
+    if(G.frost){T.style.display='block';[...G.touchB,...G.touchF].forEach(e=>e.style.display='none');return;}
     const b=G.scene==='battle', field=G.scene==='field' && G.field?.m;
     if ((!b && !field) || G.menuOpen) { T.style.display='none'; return; }
     T.style.display='block';
