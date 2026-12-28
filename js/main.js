@@ -40,6 +40,7 @@ cv.addEventListener('pointermove',aimDecor);
 cv.addEventListener('pointerdown',e=>{if(aimDecor(e))G.life.placeAt(G.decor.cx,G.decor.cy);});
 
 function tick(dt) {
+  if(G.frost)return G.frost.tick(dt);
   G.mainPlot?.tick(dt);
   if (G.menuOpen) { Input.tick(dt); return; }
   if (talking()) { tickDialog(dt); return; }
@@ -49,6 +50,7 @@ function tick(dt) {
 }
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  if(G.frost)return G.frost.draw(ctx);
   if (G.scene === 'battle' && G.battle) G.battle.draw(ctx);
   else if (G.scene === 'field' && G.field) G.field.draw(ctx);
   else if (G.bgDraw) G.bgDraw(ctx);
@@ -77,7 +79,12 @@ G.fast = (n) => { for (let i = 0; i < n; i++) tick(STEP); render(); };
   buildMaps(); G.base.init();
   if (HD.want) await HD.init();  // 새 화면(?hd2d=1). 못 켜면 2D 그대로
   G.field = new Field();
-  showTitle();
+  const training=new URLSearchParams(location.search).get('frost');
+  if(['play','replay'].includes(training)){
+    if(!HD.ready||HD.failed){location.replace('frost.html');return;}
+    const {practice}=await import('./frost-practice.js');
+    await practice(training==='replay');
+  }else showTitle();
   requestAnimationFrame(frame);
   G.dbg = { fight, Story, ctx: sctx, MAPS, newState, stats, dialog, state, isoTest };
   window.__G = G;

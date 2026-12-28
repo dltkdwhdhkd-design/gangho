@@ -1,3 +1,5 @@
+import {makeFrost} from './hd2d/frost.js';
+import { plantMeadow, clearSight, breeze, woodland, skyline } from './hd2d/meadow.js';
 import { WALL_ART, hangPanel } from './hd2d/wall-art.js';
 import { ferryRain } from './cheongha-scenery.js';
 import { makeDiscoveries } from './hd2d/discoveries.js';
@@ -48,6 +50,7 @@ export const ACTK = 1.05, CAMK = qn('camk') || .95, PROPK = .62;
 // 큰 지도(world)는 멀리 봐야 하는 지도라 마을 값(CAMK)을 쓰면 땅 그림이 뭉개지고 좁게 보인다. 큰 지도는 만들 때 맞춘 값을 따로 둔다
 const CAMW = 4.05, ACTW = 1.3;
 const MAP_PITCH=(qn('pitch')||43)*DEG, MAP_FOV=qn('fov')||23;
+const follow=m=>woodland(m)&&art()&&(!HD.opt.overview||G.frost);
 const TRAIL_PITCH=(qn('pitch')||26)*DEG, TRAIL_FOV=qn('fov')||25;
 // 방 안과 전투는 따로 맞춰 둔 크기를 그대로 둔다(방: 사람 PSC 배, 카메라 CAMR / 전투: 사람 ACTB 배, 카메라 CAMB)
 const CAMR = 1.25, AHEADR = .2, ACTB = 1.3, CAMB = 1.12;  // CAMR: 방 안 사람 키가 화면 높이의 1/7.7이 되게(기준 그림 docs/ref/ws-interior.jpg에서 잰 값. 전에는 1.12로 1/6.9였다). AHEADR: 방에서는 주인공을 화면 가운데보다 한참 아래에 세워 뒷벽을 넓게 담는다  // 인물 도트의 키(평면도 점). 화면 높이의 1/zoom이 되게 카메라 거리를 잡는다
@@ -903,6 +906,7 @@ function setMap(m) {
   const groves=art()&&!m.room?groveBatches(T,m,MODELS.river_land,hAt,HS,ZS,needModel('painted_plums'),previewTex('field_painted-plums')):null;
   if (art()) addWalkways(T,propG,m,WN,TS,HS,ZS,hAt,previewTex,MODELS.river_land);
   if(land){addRiverMargins(T,propG,m,WN,land,TS,HS,ZS,previewTex,matOf,hAt,groves);addSurround(T,propG,m,TS,HS,ZS);}
+  plantMeadow(T,propG,m,land,hAt,ZS);
   if(art())addVista(T,propG,m,WN,land,TS,ZS);
   if (ft && m.carpet) { const cc = mk(Wm, gc.height), cx2 = cc.getContext('2d', { willReadFrequently: true }); paintRoom(cx2, m.w, m.h, m.roomStyle || 0, { carpet: m.carpet, floorOnly: true, noFloor: true }); calm(cx2, cc.width, cc.height);  // 깔개만 그린 투명한 판을 바닥 바로 위에
     const cloth = new T.PlaneGeometry(Wm,Dm,m.hgt?m.w*4:1,m.hgt?m.h*4:1);
@@ -1070,10 +1074,24 @@ function frameOf(key, dirCol, row, diag) {
   if (dg) { const k = 16 * (dg.hd || 1); return { t: sheetTex(key + '_d'), sx: (diag % 2) * k, sy: Math.min(row, 3) * k, s: k, flip: diag > 1 }; }
   const f = 16 * (img.hd || 1), r = Math.min(row, Math.floor(img.height / f) - 1); return { t: sheetTex(key), sx: dirCol * f, sy: r * f, s: f, flip: false };
 }
+let castPose;
+function fieldCast(n,slot,identity){
+  if(!castPose){
+    castPose=new T.CanvasTexture(mk(256,256));castPose.colorSpace=T.SRGBColorSpace;
+    castPose.magFilter=T.NearestFilter;
+  }
+  const ctx=castPose.image.getContext('2d');
+  ctx.clearRect(0,0,256,256);
+  if(!drawMotion(ctx,PV,combatLayout,slot,[n.castPose,'palm'],n.castRight,128,246,144,false,identity))return false;
+  castPose.needsUpdate=true;
+  actor(castPose,0,0,256,248,false,n.x,n.y,CHAR*248/144,n.leapHeight||0,256/248);
+  blob(n.x,n.y,1);return true;
+}
 function fieldWalker(n, row, time, identity) {
   if (!art()) return false;
   const slot = walking[identity || HD.fieldKey(n)];
   if (!slot) return false;
+  if(n.castPose&&fieldCast(n,slot,identity))return true;
   const texture = previewTex('field_' + slot[0]);
   if (!texture) {
     loadActorPage(PV,slot[0]);
@@ -1140,11 +1158,12 @@ function outdoorShadow(dir,half){
 function placeCam(F, dt) {
   const m=F.m,p=HD.peek?{x:HD.peek[0],y:HD.peek[1]}:F.p,Wm=m.w*TS,Dm=m.h*TS*ZS;
   const wild=outdoors(m),world=wild&&m.id==='world';
-  activePitch=world?MAP_PITCH:wild?TRAIL_PITCH:PITCH;
-  lens(world?MAP_FOV:wild?TRAIL_FOV:FOV);
-  const pitch=activePitch,f=cam.fov*DEG/2,vh=CHAR*HD.opt.zoom*(m.room?CAMR:world?CAMW:CAMK);
+  const rear=follow(m);
+  activePitch=rear?13*DEG:world?MAP_PITCH:wild?TRAIL_PITCH:PITCH;
+  lens(rear?35:world?MAP_FOV:wild?TRAIL_FOV:FOV);
+  const pitch=activePitch,f=cam.fov*DEG/2,vh=CHAR*HD.opt.zoom*(m.room?CAMR:world?CAMW:rear?.59:CAMK);
   dist=vh/(2*Math.tan(f));
-  const ty=8*HS,hc=ty+dist*Math.sin(pitch),back=dist*Math.cos(pitch),hw=vh*.5*W/H;
+  const ty=(rear?16:8)*HS,hc=ty+dist*Math.sin(pitch),back=dist*Math.cos(pitch),hw=vh*.5*W/H;
   const reset=camT.x<0||!dt||!!HD.peek;
   if(reset){lead.x=0;lead.z=0;}
   else{
@@ -1160,8 +1179,17 @@ function placeCam(F, dt) {
   const dn = hc / Math.tan(pitch + f) - back, lo = m.wallTop ? Math.max(4 * TS * ZS, 16 * ZS + (hc - m.wallTop * HS) / Math.tan(pitch - f) - back) : 4 * TS * ZS, hi = Math.max(lo, Dm + 4 * ZS + dn);
   let tx = p.x+(wild?lead.x:0), tz = Math.min(hi, Math.max(lo, (p.y+(wild?lead.z:0) - vh * (m.room ? AHEADR : AHEAD)) * ZS));  // 주인공보다 조금 앞(북쪽)을 겨눠 주인공이 화면 가운데보다 아래에 선다(일검풍운결처럼). 앞쪽 집이 더 크게 들어온다
   tx = Wm < hw * 2 ? Wm / 2 : Math.min(Wm - hw, Math.max(hw, tx));  // 가로도 지도 안에 묶는다(이 줄이 위 주석에 먹혀 동서 끝에서 지도 밖이 보였다)
+  if(rear){
+    // Keep exits at the sides and bottom reachable even at full running speed.
+    tx=p.x+8+lead.x;
+    tz=(p.y+lead.z*.4-vh*.30)*ZS;
+  }
   const gy = hAt(m,p.x,p.y);  // 주인공이 선 땅의 높이. 단 위에 서면 카메라도 그만큼 따라 올라간다(안 그러면 두 단 위에서 주인공이 사람 키의 1.2배만큼 화면 위로 밀려났다)
   if (reset) camT.set(tx, ty + gy, tz); else { const k = 1 - Math.exp(-dt * 7), ky = 1 - Math.exp(-dt * 4); camT.set(camT.x + (tx - camT.x) * k, camT.y + (ty + gy - camT.y) * ky, camT.z + (tz - camT.z) * k); }
+  if(rear){
+    camT.x=Math.max(p.x-26,Math.min(p.x+26,camT.x));
+    camT.z=Math.max((p.y-vh*.36)*ZS,Math.min((p.y-vh*.09)*ZS,camT.z));
+  }
   cam.position.set(camT.x, camT.y + dist * Math.sin(pitch), camT.z + back);
   if (HD.orbit) { const a = HD.orbit * DEG; cam.position.set(camT.x + Math.sin(a) * back, camT.y + dist * Math.sin(pitch), camT.z + Math.cos(a) * back); }  // 시험 화면용: 겨냥점 둘레로 돌려 옆과 뒤에서 본다(게임에서는 쓰지 않는다)
   cam.lookAt(camT.x, camT.y, camT.z); cam.updateMatrixWorld();
@@ -1275,7 +1303,8 @@ const LT = () => {
   const t=timeOf(), L=TIMES[t];
   if(openAir(curMap)){
     const clock=HD.opt.time==='auto'&&G.S?.mode==='free'&&G.S.fr?G.S.fr.clock/G.free.dayLen():undefined;
-    return daylight(t,clock);
+    const l=daylight(t,clock);
+    return follow(curMap)&&t==='day'?{...l,hemI:1.32,sunI:4.5,fill:.22,sat:1.05,expo:1.24,vig:.31}:l;
   }
   return curMap?.room?(ROOML[t]||={...L,...ROOMT[t==='night'?'night':'day']}):L;
 };
@@ -1298,6 +1327,9 @@ function light() {
   sun.color.set(L.sunC); sun.intensity = L.sunI * (!inBattle && ferryRain(curMap,G.S) ? .65 : 1); hemi.color.set(L.sky); hemi.groundColor.set(L.gnd); hemi.intensity = L.hemI;
   { const d = L.sun; fill.position.set(camT.x - d[0] * 800, 500, camT.z + 600); fill.target.position.set(camT.x, 0, camT.z); fill.intensity = L.sunI * (L.fill ?? .2); fill.color.set(L.fillC || '#c8c0b8'); }
   scene.fog.color.set(L.fog); scene.fog.near=dist*(wild?.97:3);scene.fog.far=dist*(wild?(curMap.id==='world'?2.48:2.95):13); backdrop(L);
+  const rear=wild&&follow(curMap);
+  if(rear){scene.fog.near=dist*1.6;scene.fog.far=dist*4.4;}
+  skyline(T,scene,cam,curMap,rear,L);
   const sz = fxNow() === 'high' ? 4096 : fxNow() === 'low' ? 1024 : 2048; if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   const ls = (curMap._lamps || []).map(q => [q, (q[0] - camT.x) ** 2 + (q[1] * ZS - camT.z) ** 2]).sort((a, b) => a[1] - b[1]);
   lamps.forEach((l, i) => { const q = ls[i]?.[0], h = l.userData.halo; if (!q || !L.lamp) { l.intensity = 0; h.visible = false; return; } const fl = 1 + Math.sin(performance.now() / 260 + i * 1.7) * .05;
@@ -1400,6 +1432,11 @@ function winOf(F) {
   return winM;
 }
 let discoveries;
+let frostView;
+function drawFrost(events,t,targets,convert){
+  if(!frostView && (targets || events?.length))frostView=makeFrost(T,scene,ZS);
+  frostView?.(events,t,targets,(x,y)=>hAt(curMap,x,y),convert);
+}
 function render(F) {
   if(HD.contextLost)return;
   inBattle = false; battleSpace=null; lastF = F; const now = performance.now(), dt = Math.min(.1, lastT ? (now - lastT) / 1000 : .016); lastT = now;
@@ -1408,7 +1445,9 @@ function render(F) {
   resize(); setMap(F.m.live ? winOf(F) : F.m); placeCam(F, dt); foreground();
   if (!discoveries) { discoveries=makeDiscoveries(T);scene.add(discoveries.root); }
   discoveries.update(F.spots,(x,y)=>hAt(curMap,x,y),ZS);
-  syncActors(F); fades(F, dt); light();
+  drawFrost(F.frost?.events,F.t,F.frost?.targets,a=>a);
+  if(woodland(F.m))clearSight(propG,F.p,cam,ZS,follow(F.m));
+  breeze(F.t,F.p,ZS); syncActors(F); fades(F, dt); light();
   { const [x, y] = proj(F.p.x, F.p.y, 8), k = post.h / H, v = V().set(F.p.x, 8 * HS + hAt(curMap, F.p.x, F.p.y), (F.p.y + 1) * ZS).applyMatrix4(cam.matrixWorldInverse);  // 구멍: 화면의 주인공 가슴 자리, 주인공 키의 0.9배 반지름
     if (!HOLE.uHole.value) HOLE.uHole.value = new T.Vector3(); HOLE.uHole.value.set(x * post.w / W, (H - y) * k, (F.m.id==='world'?Math.abs(proj(F.p.x,F.p.y,15)[1]-proj(F.p.x,F.p.y)[1])*.62:HD.pxPerUnit()*CHAR*.9)*k); HOLE.uHoleZ.value = -v.z - 2; }
   shadowTick(); R.setRenderTarget(post.scene); R.render(scene, cam); postFx(F);
@@ -1489,6 +1528,8 @@ function renderBattle(B) {
   resize();setMap(display);
   if(!ground||ground.userData.map!==display||ground.parent!==scene){curMap=null;setMap(display);}
   placeCamBattle(B, dt); foreground(); syncBattle(B); light();
+  if(woodland(display))clearSight(propG,p,cam,ZS,false);
+  drawFrost(B.frost,B.frostTime,null,a=>battlePoint(a.x,a.y));
   const living=B.actors.filter(a=>!a.dead).map(a=>battlePoint(a.x,a.y));
   for(const obj of propG.children){
     const u=obj.userData,s=u.s;if(!s||s.flat)continue;

@@ -35,6 +35,11 @@ function titleBg(c) {
 export function showTitle() {
   G.scene = 'title'; G.bgDraw = titleBg; $('#hud').innerHTML = '';
   const s = $('#screen'); s.innerHTML = `<div id="title"><div class="logo">강호행</div><div class="han">江湖行</div><div class="sub">군적에서 지워진 낭인, 찢어진 비급 일곱 장</div><div class="col"><button class="btn pri" id="bNew">새로 시작</button><button class="btn" id="bLoad">이어 하기</button><button class="btn" id="bSlot">저장 칸에서 불러오기</button><button class="btn" id="bFile">저장 파일 불러오기</button><button class="btn" id="bFs">전체 화면 (Alt+Enter)</button><input type="file" id="fFile" accept=".json,application/json" hidden></div><div class="foot">도트 그림·소리: Ninja Adventure (CC0) · 글꼴: 갈무리 (OFL)</div></div>`;
+  if(G.hd?.ready){
+    const demo=el('button','btn','청풍골 · 빙결 수련');
+    demo.onclick=()=>location.assign('?hd2d=1&frost=replay');
+    $('#bLoad').after(demo);
+  }
   $('#bNew').onclick = () => { Sound.init(); Sound.resume(); Sound.bgm('story'); showCreate(); };
   $('#bFile').onclick = () => $('#fFile').click(); $('#bFs').onclick = () => G.fullscreen?.();
   $('#bSlot').onclick = () => { Sound.init(); Sound.resume(); showSlotScreen(); };
@@ -378,11 +383,12 @@ function tabSet(B) {
     d.innerHTML = `<b style="font-weight:400">화면</b> <span id="hdFps" style="opacity:.75;margin-left:8px"></span>`
       + row('보기', 'view', [['hd', '새 화면'], ['2d', '옛 2D']], H.off ? '2d' : 'hd')
       + row('화질', 'fx', [['auto', '자동'], ['low', '낮음'], ['mid', '보통'], ['high', '높음']], H.opt.fx)
+      + row('숲길 시점', 'overview', [[0, '후방'], [1, '높게']], H.opt.overview ?? 0)
       + row('전투', 'battle3d', [[1, '새 화면'], [0, '옛 2D']], H.opt.battle3d ?? 1)
       + row('빛', 'time', [['auto', '게임대로'], ['morning', '아침'], ['day', '낮'], ['evening', '저녁'], ['night', '밤']], H.opt.time)
       + `<div class="hint" style="margin-top:4px">자동은 보통으로 시작해 느리면 낮음으로 내립니다. 낮음·보통·높음을 고르면 고른 그대로 둡니다.</div>`;
     B.appendChild(d);
-    d.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; if (k === 'view') H.set2d(v === '2d'); else H.setOpt(k, k === 'battle3d' ? +v : v); Sound.sfx('tick'); drawMenu(); });
+    d.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; if (k === 'view') H.set2d(v === '2d'); else H.setOpt(k, k === 'battle3d' || k === 'overview' ? +v : v); Sound.sfx('tick'); drawMenu(); });
     const NM = { low: '낮음', mid: '보통', high: '높음' }, fps = () => { const e = $('#hdFps'); if (!e) return clearInterval(t); e.textContent = H.off ? '' : `초당 ${H.fps()}장${H.opt.fx === 'auto' ? ` · 지금 ${NM[H.fxNow()]}${H.fxNow() === 'low' ? '(느려서 낮춤)' : ''}` : ''}`; }; const t = setInterval(fps, 500); fps();
   }
   { // 쿼터뷰 미리보기: 그림을 바꾸는 동안 비스듬한 집으로 바꿔 보는 스위치. 지도를 다시 만들어야 해서 저장하고 새로 연다
